@@ -192,7 +192,7 @@ def render_FOXFET (template):
         st.header("Análisis de Coeficiente Térmico")
 
         die = st.selectbox("Seleccionar DIE", options=["DIE4", "DIE19"])
-        postrad = st.selectbox("Seleccionar postrad", options=["0", "1", "2", "3"])
+        postrad = st.selectbox("Seleccionar postrad", options=["0", "1", "2", "3", "4"])
         if postrad=="0":
             fecha="2026-08-28"
         elif postrad=="1":
@@ -201,6 +201,8 @@ def render_FOXFET (template):
             fecha="2026-10-02"
         elif postrad=="3":
             fecha="2026-10-09"
+        elif postrad=="4":
+            fecha="2026-12-04"            
         else:
             fecha="**"
 
