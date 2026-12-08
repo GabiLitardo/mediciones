@@ -31,37 +31,24 @@ def cargar_curva_iv_referencia(dispositivo):
     return datos[0]
 
 
-def cargar_medicion_tanda(disp, tipo_tanda, nro,
-                         tanda="tanda2", die="DIE4"):
-
+def cargar_medicion_tanda(disp, tipo_tanda, nro, tanda="tanda2", die="DIE4"):
     if tipo_tanda == "FOXFET":
-        prefijo = (
-            f"MOSISV72M_{die}_{disp}_IV_VD=5V_postrad{nro}_"
-        )
-        sufijo = f"_{tanda}.ri"
-
+        prefijo = f"MOSISV72M_{die}_{disp}_IV_VD=5V_postrad{nro}_"
+        sufijos = [f"_{tanda}.ri", ".ri"] if tanda == "tanda2" else [".ri"]
     elif tipo_tanda == "FG_tanda1":
         prefijo = f"MOSISV72M_DIE4_{disp}_VG=0_postrad{nro}_"
-        sufijo = ".ri"
-
+        sufijos = [".ri"]
     elif tipo_tanda == "FG_tanda2":
         prefijo = f"MOSISV72M_DIE4_{disp}_VG=0_postrad{nro}_"
-        sufijo = "_2.ri"
-
+        sufijos = ["_2.ri", ".ri"]
     else:
         raise ValueError(f"Tipo de tanda desconocido: {tipo_tanda}")
 
     for m_ver in ["M2", "M1"]:
-        datos = matchear_archivos(
-            f"{prefijo}{m_ver}{sufijo}"
-        )
-        if not datos:
-            sufijo = f".ri"
-            datos = matchear_archivos(
-                f"{prefijo}{m_ver}{sufijo}"
-            )
-        if datos:
-            return datos[0]
+        for suf in sufijos:
+            datos = matchear_archivos(f"{prefijo}{m_ver}{suf}")
+            if datos:
+                return datos[0]
 
     return None
 
