@@ -89,7 +89,6 @@ def obtener_datos_crudos_tanda(lista_dispositivos, tipo_tanda, I_interp=1e-5, rn
             archivo_encontrado = cargar_medicion_tanda(disp, tipo_tanda, nro, tanda=tanda,die= die)
             
             if archivo_encontrado is not None:
-                print(f"Archivo encontrado para {disp} en tanda {tanda}, nro {nro}", flush=True)
                 t = calcular_tiempo_acumulado(nro, tipo_tanda, tanda=tanda)
                 tensiones = archivo_encontrado[:, 0]
                 corrientes = archivo_encontrado[:, 1]
