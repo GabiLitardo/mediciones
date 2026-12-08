@@ -36,8 +36,7 @@ def cargar_medicion_tanda(disp, tipo_tanda, nro,
 
     if tipo_tanda == "FOXFET":
         prefijo = (
-            f"MOSISV72M_{die}_{disp}_"
-            f"IV_VD=5V_postrad{nro}_"
+            f"MOSISV72M_{die}_{disp}_IV_VD=5V_postrad{nro}_"
         )
         sufijo = f"_{tanda}.ri"
 
@@ -56,6 +55,11 @@ def cargar_medicion_tanda(disp, tipo_tanda, nro,
         datos = matchear_archivos(
             f"{prefijo}{m_ver}{sufijo}"
         )
+        if not datos:
+            sufijo = f".ri"
+            datos = matchear_archivos(
+                f"{prefijo}{m_ver}{sufijo}"
+            )
         if datos:
             return datos[0]
 
