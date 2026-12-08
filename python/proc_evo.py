@@ -64,8 +64,8 @@ def calcular_tiempo_acumulado(nro, tipo_tanda, tanda = "tanda1"):
             else: t += 10
     return t
 
-def calcular_fit_polinomico(tiempos_list, corrientes_list):
-    coeficientes = np.polyfit(tiempos_list, corrientes_list, deg=4)
+def calcular_fit_polinomico(tiempos_list, corrientes_list, grado=4):
+    coeficientes = np.polyfit(tiempos_list, corrientes_list, deg=grado)
     return coeficientes.tolist()
 
 
@@ -89,6 +89,7 @@ def obtener_datos_crudos_tanda(lista_dispositivos, tipo_tanda, I_interp = 1e-5, 
             archivo_encontrado = cargar_medicion_tanda(disp, tipo_tanda, nro, tanda=tanda,die= die)
             
             if archivo_encontrado is not None:
+                print(f"Archivo encontrado para {disp} en tanda {tanda}, nro {nro}", flush=True)
                 t = calcular_tiempo_acumulado(nro, tipo_tanda, tanda=tanda)
                 tensiones = archivo_encontrado[:, 0]
                 corrientes = archivo_encontrado[:, 1]
@@ -116,7 +117,8 @@ def obtener_datos_crudos_tanda(lista_dispositivos, tipo_tanda, I_interp = 1e-5, 
             resultado[f"{disp} (Medido)"] = {"x": x_arr, "y": y_arr}
 
             # Serie 2: Fit Polinómico
-            coefs = calcular_fit_polinomico(x_arr.tolist(), y_arr.tolist())
+            deg = 3 if tipo_tanda == "FOXFET" else 4
+            coefs = calcular_fit_polinomico(x_arr.tolist(), y_arr.tolist(), grado=deg)
             t_cont = np.linspace(x_arr.min(), x_arr.max(), 200)
             y_fit = np.polyval(coefs, t_cont)
             resultado[f"{disp} (Fit)"] = {"x": t_cont, "y": y_fit}
