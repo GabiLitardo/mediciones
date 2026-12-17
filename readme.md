@@ -6,32 +6,34 @@ Aplicación web desarrollada en **Streamlit** para el procesamiento, visualizaci
 
 ## Estructura del Repositorio
 
-La aplicación utiliza búsquedas dinámicas (`Path.glob`) sobre el directorio raíz para localizar automáticamente las curvas de medición. Se recomienda mantener la siguiente estructura de carpetas y nomenclatura de archivos:
+En la raíz del repositorio se encuentran la carpeta `python/` (con todo el código fuente de la aplicación) y las carpetas de mediciones organizadas por fecha (`YYYY-MM-DD`):
 
 ```text
 .
-├── orquestador.py              # Punto de entrada de la app Streamlit (selector de familia y tema)
-├── FG.py                       # Interfaz y vistas para Floating Gates (PFGIW / PFGIP)
-├── FOXFET.py                   # Interfaz y vistas para FOXFETs (FFC / FFL / FFS)
-├── graficos.py                 # Renderizado de gráficos interactivos con Plotly
-├── lector_archivos.py          # Lectura, filtrado por carpeta y matcheo de archivos (.ri, .txt, .csv)
-├── proc_evo.py                 # Evolución temporal, conversión a V_FG y fits polinómicos
-├── proc_sens.py                # Cálculo de sensibilidad (derivada analítica y por ventana móvil)
-├── proc_ruido.py               # Análisis de ruido, PSD (Welch), termistor Steinhart-Hart e interp. I-V
-├── proc_temp.py                # Análisis térmico, coeficiente alpha y extracción de ZTC
-├── martillo.png                # Imagen utilizada en la vista Resumen de FOXFET
-└── <carpetas_de_datos>/        # Carpetas organizadas por fecha o tanda (ej. 2026-08-28/, 2026-09-18/, etc.)
-    ├── YYYY-MM-DD/             # Carpetas por fecha para mediciones de temperatura (.csv)
-    │   └── *_UTN_{die}_{disp}_{cond}_{temp}_M*.csv
-    ├── *.ri                    # Curvas I-V de evolución temporal y de referencia
-    └── *.txt                   # Mediciones de ruido en el tiempo
+├── python/                     # Código fuente de la aplicación Streamlit
+│   ├── orquestador.py          # Punto de entrada (selector de familia y tema)
+│   ├── FG.py                   # Interfaz y vistas para Floating Gates (PFGIW / PFGIP)
+│   ├── FOXFET.py               # Interfaz y vistas para FOXFETs (FFC / FFL / FFS)
+│   ├── graficos.py             # Renderizado de gráficos interactivos con Plotly
+│   ├── lector_archivos.py      # Lectura, filtrado por carpeta y matcheo de archivos (.ri, .txt, .csv)
+│   ├── proc_evo.py             # Evolución temporal, conversión a V_FG y fits polinómicos
+│   ├── proc_sens.py            # Cálculo de sensibilidad (derivada analítica y por ventana móvil)
+│   ├── proc_ruido.py           # Análisis de ruido, PSD (Welch), termistor Steinhart-Hart e interp. I-V
+│   ├── proc_temp.py            # Análisis térmico, coeficiente alpha y extracción de ZTC
+│   └── martillo.png            # Imagen utilizada en la vista Resumen de FOXFET
+├── 2026-08-28/                 # Mediciones del día (ej. postrad 0)
+├── 2026-09-18/                 # Mediciones del día (ej. postrad 1)
+├── 2026-10-02/                 # Mediciones del día (ej. postrad 2)
+├── 2026-10-09/                 # Mediciones del día (ej. postrad 3)
+├── 2026-12-04/                 # Mediciones del día (ej. postrad 4)
+└── YYYY-MM-DD/                 # Nuevas carpetas de mediciones diarias (.ri, .txt, .csv)
 ```
 
 ---
 
 ## Convención de Nombres de Archivos
 
-El módulo `lector_archivos.py` busca los archivos según el tipo de medición:
+El módulo `python/lector_archivos.py` busca dinámicamente (`Path.glob`) los archivos dentro de las carpetas `YYYY-MM-DD/` según el tipo de medición:
 
 ### 1. Evolución Temporal e I-V de Referencia (`.ri`)
 - **Curvas de referencia FG:**
@@ -48,7 +50,7 @@ El módulo `lector_archivos.py` busca los archivos según el tipo de medición:
   - Para convertir la corriente de ruido a tensión equivalente ($V_{GS}$) en FOXFETs, se interpola linealmente sobre la curva I-V de referencia `postrad59`.
 
 ### 3. Mediciones de Temperatura (`.csv`)
-Ubicadas dentro de carpetas nombradas por fecha (`YYYY-MM-DD`):
+Ubicadas dentro de la carpeta correspondiente a la fecha (`YYYY-MM-DD/`):
 - **FG:** `*_UTN_{die}_{disp}_{corr}u[A]_{temp}_M*.csv`
 - **FOXFET / STD:** `*_UTN_{die}_{disp}_VD={5|-5}_{temp}_M*.csv`
   - Si existen múltiples versiones (`_M1`, `_M2`, ...), se selecciona automáticamente la de mayor número.
@@ -68,9 +70,9 @@ Ubicadas dentro de carpetas nombradas por fecha (`YYYY-MM-DD`):
    pip install streamlit numpy scipy plotly
    ```
 
-3. Ejecutar la aplicación:
+3. Ejecutar la aplicación **desde la raíz del repositorio** (importante para que las rutas `Path(".")` encuentren las carpetas `YYYY-MM-DD/`):
    ```bash
-   streamlit run orquestador.py
+   streamlit run python/orquestador.py
    ```
 
 ---
