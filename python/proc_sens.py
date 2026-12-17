@@ -70,8 +70,9 @@ def procesar_sensibilidad(
         corrientes_norm = corrientes if normalizado else corrientes / factor
         
         # 1. Fit polinómico y derivada analítica
-        coefs_y = calcular_fit_polinomico(tiempos.tolist(), corrientes.tolist())
-        coefs_x = calcular_fit_polinomico(tiempos.tolist(), corrientes_norm.tolist())
+        deg = 3 if (tipo_tanda == "FOXFET" and tanda == "tanda2") else 4
+        coefs_y = calcular_fit_polinomico(tiempos.tolist(), corrientes.tolist(), grado=deg)
+        coefs_x = calcular_fit_polinomico(tiempos.tolist(), corrientes_norm.tolist(), grado=deg)
         t_cont = np.linspace(tiempos.min(), tiempos.max(), 200)
         
         coefs_dy = np.polyder(coefs_y)
