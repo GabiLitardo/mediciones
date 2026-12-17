@@ -1,11 +1,12 @@
 \chapter{Resultados experimentales y discusión}
+\label{cap:resultados}
 A lo largo de este capítulo se explicará cronológicamente el trabajo realizado en cuanto a mediciones en el LFDM. Además, al final de cada sección se encontrará un desarrollo sobre el aporte de los resultados a los objetivos de la Tesis.
 
 \section{Evolución temporal}
 \label{sec:evo}
 El primer resultado de este trabajo surge de un primer acercamiento a la caracterización de la sensibilidad a radiación en transistores FGMOSFET.
 
-Como se explicó en la sección \ref{sec:fn}, se cargaron los dispositivos $PFGIW1$, $PFGIW2$ y $PFGIW3$ mediante pulsos como se explico en la sección \ref{sec:pulsos} hasta medir una corriente de 2\,mA; y, se midió una curva de salida como referencia en los 3 dispositivos. Luego, usando el cañón de radiación Beta del LFDM, se sometieron los dispositivos a radiación ionizante durante 5 min, luego de los cuales se repitió la medición de la curva de salida. Esta metodología de medir curva de salida $\rightarrow$ irradiar $\rightarrow$ medir curva de salida... se repitió varias veces. Finalmente, tomando las curvas de salida de los dispositivos entre irradiaciones, y, fijando una tensión de interpolación de $V_{DS} = -4.5\,V$ se obtuvo un nivel de corriente representativo al que se graficó en función de la dosis como se ve en la Figura \ref{fig:evo_abs_tanda1}
+Como se explicó en la sección \ref{sec:fn}, se cargaron los dispositivos $PFGIW1$, $PFGIW2$ y $PFGIW3$ mediante pulsos, con el procedimiento de la sección \ref{sec:pulsos}, hasta corrientes de $264\,\mu$A, $236\,\mu$A y $566\,\mu$A respectivamente (a $V_{DS} = -4,5$\,V); y se midió una curva de salida como referencia en los 3 dispositivos. Luego, usando el cañón de radiación Beta del LFDM, se sometieron los dispositivos a radiación ionizante durante 10\,min, luego de los cuales se repitió la medición de la curva de salida. Esta metodología de medir curva de salida $\rightarrow$ irradiar $\rightarrow$ medir curva de salida... se repitió varias veces, alargando los tiempos de exposición a medida que avanzaba la descarga (Sección \ref{subsec:canon}). Finalmente, tomando las curvas de salida de los dispositivos entre irradiaciones, y, fijando una tensión de interpolación de $V_{DS} = -4.5\,V$ se obtuvo un nivel de corriente representativo al que se graficó en función de la dosis como se ve en la Figura \ref{fig:evo_abs_tanda1}
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\linewidth]{Id_vs_dosis_1.png}
@@ -13,7 +14,7 @@ Como se explicó en la sección \ref{sec:fn}, se cargaron los dispositivos $PFGI
     \label{fig:evo_abs_tanda1}
 \end{figure}
 
-Si bien lo que se mide en los dispositivos FGMOSFET es la corriente de Drain $I_D$, lo que realmente nos interesa es el comportamiento con la dosis de la tensión del Floating Gate $V_{FG}$. En cualquier otro transistor, podríamos obtener la tensión $V_{FG}$ a partir de la corriente medida $I_D$ y la curva de transferencia del dispositivo lector. Sin embargo, dado que el Floating Gate está aislado, no podemos hacer contacto eléctrico para realizar dicho experimento. Lo que si podemos hacer sin embargo, es usar la curva de transferencia estándar con las mismas dimensiones (mismo $W/L$) que el transistor lector de nuestro dispositivo. En la Figura \ref{fig:trans_STD1} podemos ver la curva de transferencia del transistor estándar $STD1$, con un factor geométrico de $W/L = 1$, este será la referencia que usaremos para los dispositivos $PFGIW2$ y $PFGIP2$. Y ,de manera análoga, en la Figura \ref{fig:trans_STD2} podemos ver la curva de transferencia del transistor estándar $STD2$, con un factor geométrico de $W/L = 4$ ,este será la referencia que usaremos para el dispositivo $PFGIW1$. Nótese que el dispositivo $PFGIW3$ no tiene una referencia asociada, en este caso lo que se hizo fue estimar una curva de transferencia multiplicando la curva del $STD2$ por el $W/L$ del $PFGIW3$, o sea, $W/L = 56$.
+Si bien lo que se mide en los dispositivos FGMOSFET es la corriente de Drain $I_D$, lo que realmente nos interesa es el comportamiento con la dosis de la tensión del Floating Gate $V_{FG}$. En cualquier otro transistor, podríamos obtener la tensión $V_{FG}$ a partir de la corriente medida $I_D$ y la curva de transferencia del dispositivo lector. Sin embargo, dado que el Floating Gate está aislado, no podemos hacer contacto eléctrico para realizar dicho experimento. Lo que si podemos hacer sin embargo, es usar la curva de transferencia estándar con las mismas dimensiones (mismo $W/L$) que el transistor lector de nuestro dispositivo. En la Figura \ref{fig:trans_STD1} podemos ver la curva de transferencia del transistor estándar $STD1$, con un factor geométrico de $W/L = 1$, este será la referencia que usaremos para los dispositivos $PFGIW2$ y $PFGIP2$. Y ,de manera análoga, en la Figura \ref{fig:trans_STD2} podemos ver la curva de transferencia del transistor estándar $STD2$, con un factor geométrico de $W/L = 4$ ,este será la referencia que usaremos para el dispositivo $PFGIW1$. Nótese que el dispositivo $PFGIW3$ no tiene una referencia asociada, en este caso lo que se hizo fue estimar una curva de transferencia multiplicando la corriente del $STD1$ ($W/L = 1$) por el $W/L$ del $PFGIW3$, o sea, $W/L = 56$.
 
 \begin{figure}[H]
     \centering
@@ -24,7 +25,7 @@ Si bien lo que se mide en los dispositivos FGMOSFET es la corriente de Drain $I_
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\linewidth]{Id_vs_vgs_STD2.png}
+    \includegraphics[width=0.8\linewidth]{Id_vs_vgs_std2.png}
     \caption{Curva de transferencia de la referencia STD2.}
     \label{fig:trans_STD2}
 \end{figure}
@@ -40,7 +41,7 @@ Teniendo disponibles las referencia de nuestros dispositivos, se puede hacer una
 
 Luego de medir lo que llamamos como tanda 1, se reconoció el error de cargar todos los dispositivos a la misma corriente, ya que, como la radiación afecta la tensión $V_{FG}$, y todos los dispositivos tienen distintos $W/L$, al fijar la misma corriente, fijamos distintos niveles de tensión, lo que no es deseable para comparar la evolución frente a dosis.
 
-Por ello, se decidió repetir el experimento pero cargando los dispositivos con corrientes de Fowler-Nordheim (\ref{sec:fn}) hasta que se llegó a los niveles de corrientes deseados. Estos niveles de corrientes se determinaron usando las Figuras \ref{fig:trans_STD1} y \ref{fig:trans_STD2}, para una tensión $V_{FG}$ de aproximadamente 8\,V. Una vez se cargaron los dispositivos, se repitió el experimento de medir curva de salida $\rightarrow$ irradiar $\rightarrow$ medir curva de salida ...., pero esta vez agregando también al $PFGIP2$ para comparar resultados previos del laboratorio \cite{tesis-lunimo} Y, luego de interpolar las curvas de salida para una tensión $V_{DS} = -4.5\,V$ se llegó a las curvas de descarga de la Figura \ref{fig:evo_norm_tanda2}.
+Por ello, se decidió repetir el experimento pero cargando los dispositivos con corrientes de Fowler-Nordheim (\ref{sec:fn}) hasta que se llegó a los niveles de corrientes deseados. Estos niveles de corrientes se determinaron usando las Figuras \ref{fig:trans_STD1} y \ref{fig:trans_STD2}, para una tensión $V_{FG}$ de aproximadamente $-7,8$\,V. Una vez se cargaron los dispositivos, se repitió el experimento de medir curva de salida $\rightarrow$ irradiar $\rightarrow$ medir curva de salida ...., pero esta vez agregando también al $PFGIP2$ para comparar resultados previos del laboratorio \cite{tesis-lunimo} Y, luego de interpolar las curvas de salida para una tensión $V_{DS} = -4.5\,V$ se llegó a las curvas de descarga de la Figura \ref{fig:evo_norm_tanda2}.
 
 \begin{figure}[H]
     \centering
@@ -112,7 +113,17 @@ Finalmente, podemos ver la sensibilidad normalizada, es decir, sensibilidad de l
     \label{fig:sens_norm_2}
 \end{figure}
 
+%NUEVO: discusión de la sensibilidad normalizada y el caso PFGIW3
+En la Figura \ref{fig:sens_norm_2} se ve lo que buscábamos al cargar todos los dispositivos a la misma $V_{FG}$: PFGIW1, PFGIW2 y PFGIP2 caen prácticamente sobre la misma curva, entre unos $50$ y $95$\,mV/Gy en la mayor parte del recorrido. Esto tiene sentido si volvemos a la Sección \ref{sec:alpha_disp}: los tres tienen un $\alpha$ entre $0,83$ y $0,96$, y la sensibilidad normalizada no depende de $W/L$. Que el PFGIP2 no quede claramente por debajo de los PFGIW, pese a su $\alpha$ algo menor, indica que esa diferencia de un 15\,\% queda dentro de la dispersión de la medición.
+% TODO verificar: rango 50-95 mV/Gy leído de los percentiles 10-90 de la sensibilidad por ventanas (PFGIW1 tiene picos de hasta ~190 mV/Gy por ruido).
+
+El PFGIW3 queda muy por debajo, en unos $11$ a $15$\,mV/Gy. A primera vista podría pensarse que el problema es su referencia, que no fue medida sino estimada escalando la del STD1. Pero el modelo capacitivo ya anticipaba este resultado: con $\alpha = 0,17$, frente a $0,96$ de PFGIW1 y PFGIW2, la sensibilidad normalizada esperada es unas $5,5$ veces menor, es decir, del orden de $15$\,mV/Gy. El valor medido está en ese orden. La conclusión es que el lector del PFGIW3, de catorce \textit{fingers}, se ``come'' la carga colectada en el óxido de campo: la carga llega al FG, pero se reparte sobre una capacidad cinco veces mayor y apenas mueve su tensión.
+
+Esto no lo hace un mal sensor en la aplicación. Su gran $W/L$ compensa en buena parte la pérdida en $\alpha$: en la Figura \ref{fig:sens_abs_2} su sensibilidad sin normalizar llega a unos $33\,\mu$A/Gy, mayor que la de PFGIW2 y PFGIP2 (unos $5$ a $7\,\mu$A/Gy). Pero con la misma área de FG, un lector más chico le habría dado mucha más sensibilidad.
+%FIN NUEVO
+
 \section{Análisis térmico}
+\label{sec:temp}
 
 Ya que los dispositivos estudiados en este trabajo no son solo caracterizados por su sensibilidad, sino que, se busca analizar su eventual comportamiento en una aplicación específica. En esta sección veremos el caso puntual de como afecta la temperatura a nuestros dispositivos.
 
@@ -127,12 +138,12 @@ Avanzando con el próximo factor, $C_{ox}$, sabemos que la capacidad está estri
 
 Finalmente, el último factor a analizar es $V_T$, recordemos la definición de este parámetro.
 \begin{equation}
-V_T = V_{FB} + 2\phi_F + \frac{\sqrt{2q\varepsilon_{Si}N_A\,(2\phi_F)}}{C_{ox}}, \qquad \phi_F = \frac{kT}{q}\ln\frac{N_A}{n_i}
-\label{eq:vt}
+V_T = V_{FB} - 2\phi_F - \frac{\sqrt{2q\varepsilon_{Si}N_D\,(2\phi_F)}}{C_{ox}}, \qquad \phi_F = \frac{kT}{q}\ln\frac{N_D}{n_i}
+\label{eq:vt_temp}
 \end{equation}
-De \eqref{eq:vt} lo más importante es la dependencia directa de $V_T$ con $\phi_F$. Al analizar el comportamiento térmico de $\phi_F$ es razonable pensar que depende linealmente con la temperatura $T$. Sin embargo, debemos recordar que la concentración intrínseca de portadores $n_i$ depende fuertemente con la temperatura, $$n_i \propto T^{3/2}\,e^{-E_g/2kT}$$. Juntando todas las expresiones, la conclusión es que la tensión de umbral $V_T$ disminuye con un aumento de temperatura, lo mismo que la movilidad.
+Como el lector es un PMOS, su canal se forma sobre el NWELL de dopaje $N_D$ y $V_T$ es negativa. De \eqref{eq:vt_temp} lo más importante es la dependencia directa de $V_T$ con $\phi_F$. Al analizar el comportamiento térmico de $\phi_F$ es razonable pensar que depende linealmente con la temperatura $T$. Sin embargo, debemos recordar que la concentración intrínseca de portadores $n_i$ depende fuertemente con la temperatura, $$n_i \propto T^{3/2}\,e^{-E_g/2kT}$$. Como $n_i$ crece con la temperatura mucho más rápido que el factor $kT/q$, $\phi_F$ disminuye. Juntando todas las expresiones, la conclusión es que el módulo de la tensión de umbral $|V_T|$ disminuye con un aumento de temperatura, lo mismo que la movilidad.
 
-Si bien ambas magnitudes disminuyen con un aumento de temperatura, es importante mencionar que la corriente de Drain del MOSFET disminuye con una disminución de la movilidad, pero \textbf{aumenta} con una disminución de $V_T$. Esto significa que ambos efectos son contrarios.
+Si bien ambas magnitudes disminuyen con un aumento de temperatura, la corriente de Drain del MOSFET disminuye con una disminución de la movilidad, pero \textbf{aumenta} con una disminución de $|V_T|$, porque a igual tensión de compuerta crece la sobretensión $|V_{GS} - V_T|$. Esto significa que ambos efectos son contrarios.
 
 En este momento introducimos el concepto de un coeficiente térmico, que en este trabajo definiremos como la razón con la que cambia la magnitud de corriente de Drain $I_D$ por cada grado que aumenta la temperatura del dispositivo. Lo definimos como:
 \begin{equation}
@@ -167,7 +178,7 @@ Una vez se fijó el nivel de carga, se midió la curva de salida del dispositivo
     \label{fig:alpha_vs_corr_w2}
 \end{figure}
 
-Luego, para tener como referencia, se calculó también el coeficiente térmico $\alpha_I$ en los transistores estándar $STD1$ y $STD2$. En este caso la metodología fue distinta al caso de los FGMOSFET. Lo que se hizo fue medir curvas de transferencia a distintas temperatura, y, para cada valor de tensión $V_{GS}$, se calculó el coeficiente térmico como la diferencia de corriente entre distintas curvas para la misma condición de tensión, los resultados pueden verse en ???
+Luego, para tener como referencia, se calculó también el coeficiente térmico $\alpha_I$ en los transistores estándar $STD1$ y $STD2$. En este caso la metodología fue distinta al caso de los FGMOSFET. Lo que se hizo fue medir curvas de transferencia a distintas temperatura, y, para cada valor de tensión $V_{GS}$, se calculó el coeficiente térmico como la diferencia de corriente entre distintas curvas para la misma condición de tensión, los resultados pueden verse en las Figuras \ref{fig:alpha_vs_vgs_std1} y \ref{fig:alpha_vs_vgs_std2}.
 
 \begin{figure}[H]
     \centering
@@ -183,26 +194,132 @@ Luego, para tener como referencia, se calculó también el coeficiente térmico 
     \label{fig:alpha_vs_vgs_std2}
 \end{figure}
 
-Sin embargo, para poder comparar los gráficos, se buscó traducir el eje x de tensiones $V_{GS}$ en corrientes $I_D$ como en el caso de los FGMOSFET. Para ello, se usaron las curvas de transferencias obtenidas previamente, los resultados pueden verse en la Figura ??
+Sin embargo, para poder comparar los gráficos, se buscó traducir el eje x de tensiones $V_{GS}$ en corrientes $I_D$ como en el caso de los FGMOSFET. Para ello, se usaron las curvas de transferencias obtenidas previamente, los resultados pueden verse en las Figuras \ref{fig:alpha_vs_corr_std1} y \ref{fig:alpha_vs_corr_std2}.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\linewidth]{alpha_vs_corr_STD1.png}
+    \includegraphics[width=0.8\linewidth]{alpha_vs_Id_STD1.png}
     \caption{Coeficiente térmico para distintas corrientes en STD1}
     \label{fig:alpha_vs_corr_std1}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\linewidth]{alpha_vs_corr_STD2.png}
+    \includegraphics[width=0.8\linewidth]{alpha_vs_Id_STD2.png}
     \caption{Coeficiente térmico para distintas corrientes en STD2}
     \label{fig:alpha_vs_corr_std2}
 \end{figure}
 
+%NUEVO: discusión del ZTC
+\subsection{Corriente de coeficiente térmico nulo}
+\label{subsec:ztc}
+Volvamos ahora a los FGMOSFET. En las Figuras \ref{fig:alpha_vs_corr_p2}, \ref{fig:alpha_vs_corr_w1} y \ref{fig:alpha_vs_corr_w2}, $\alpha_I$ es negativo en todo el rango medido y crece en módulo casi linealmente con la corriente: a $100\,\mu$A normalizados vale unos $-0,18\,\mu$A/°C en PFGIW2 y PFGIP2, y a $350\,\mu$A llega a $-0,80\,\mu$A/°C. Ninguno de los tres dispositivos cruza por cero entre $100$ y $350\,\mu$A. En todo ese rango gana la movilidad: al calentar el dispositivo, la caída de $\mu$ pesa más que la caída de $|V_T|$, y la corriente baja.
+
+El PFGIW1 muestra valores unas cuatro veces mayores, por ejemplo $-3,25\,\mu$A/°C en el nivel de $350\,\mu$A. Pero recordemos que en él los niveles están normalizados por su $W/L = 4$, y la corriente real es cuatro veces la nominal. Si dividimos su $\alpha_I$ por 4, queda entre $-0,20$ y $-0,81\,\mu$A/°C, prácticamente igual a los otros dos. Esto confirma que, a igual $V_{FG}$, los tres dispositivos responden a la temperatura de la misma manera, y que esa respuesta la fija el transistor lector y no la estructura del FG.
+
+Para estimar dónde estaría el cruce se extrapolaron las rectas de ajuste. Los resultados están en el Cuadro \ref{tab:ztc}, junto con los cruces por cero de los transistores estándar, que sí se pueden leer directamente de las curvas porque su barrido de $V_{GS}$ llega hasta corrientes muy bajas.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Dispositivo & $I_{ZTC}$ real [$\mu$A] & $I_{ZTC}$ normalizada [$\mu$A] & Método \\
+\midrule
+PFGIW1 & $96$ & $24,0$ & extrapolación lineal \\
+PFGIW2 & $24,7$ & $24,7$ & extrapolación lineal \\
+PFGIP2 & $19,7$ & $19,7$ & extrapolación lineal \\
+STD1 ($W/L=1$) & $8,9$ & $8,9$ & cruce medido ($V_{GS} \approx -1,95$\,V) \\
+STD2 ($W/L=4$) & $29$ & $7,3$ & cruce medido ($V_{GS} \approx -1,75$\,V) \\
+\bottomrule
+\end{tabular}
+\caption{Corriente de coeficiente térmico nulo estimada para cada dispositivo, a $V_{DS} = -4,5$\,V.}
+\label{tab:ztc}
+\end{table}
+
+A primera vista, los FGMOSFET tendrían su ZTC entre $20$ y $25\,\mu$A normalizados, y los estándar, entre $7$ y $9\,\mu$A. La diferencia tiene una explicación que no requiere invocar nada distinto en los FG. Si miramos las Figuras \ref{fig:alpha_vs_vgs_std1} y \ref{fig:alpha_vs_vgs_std2}, en los STD $\alpha_I$ no es lineal en todo el rango. Cerca del umbral, a $V_{GS}$ de entre $-1,3$ y $-1,5$\,V, pasa por un máximo positivo muy chico ($0,009\,\mu$A/°C en el STD1 y $0,03\,\mu$A/°C en el STD2) y recién después empieza a caer casi linealmente. La recta que ajusta bien entre $100$ y $350\,\mu$A no captura esa curvatura, y al extrapolarla hacia cero corta el eje antes de tiempo. Es razonable pensar que los FG tienen la misma forma de curva que sus STD y que su ZTC real está también en el orden de los $10\,\mu$A normalizados.
+% TODO: medir el coeficiente térmico de algún FG a corrientes bajas (10-30 uA) para confirmar.
+
+Para comparar en la zona donde ambos tipos de dispositivo están medidos, tomemos $100\,\mu$A normalizados. Allí el STD1 tiene $\alpha_I = -0,21\,\mu$A/°C y el STD2, a la corriente real equivalente de $400\,\mu$A, unos $-0,87\,\mu$A/°C, o sea $-0,22\,\mu$A/°C por unidad de $W/L$, contra $-0,18$ a $-0,20\,\mu$A/°C de los FG. La coincidencia es buena, y es otra indicación de que el FG no agrega una dependencia térmica propia apreciable entre $30$ y $130\,^\circ$C.
+% TODO verificar: alpha del STD2 a 400 uA interpolado linealmente entre 350 uA (-0,75) y 690 uA (-1,58).
+
+La física detrás de este cruce la vimos al principio de la sección. A corrientes bajas, el punto de operación está cerca del umbral y $|V_{GS} - V_T|$ es chico. Ahí, una pequeña reducción de $|V_T|$ representa un aumento relativo grande de la sobretensión, y ese efecto domina: $\alpha_I > 0$. A medida que aumenta la corriente, la sobretensión crece y el mismo corrimiento de $V_T$ pesa cada vez menos en términos relativos, mientras que la caída de movilidad afecta a toda la corriente por igual. Pasado el ZTC gana la movilidad y $\alpha_I$ se hace cada vez más negativo, proporcionalmente a $I_D$, que es lo que se ve en todas las curvas.
+
+Esto deja un compromiso de diseño claro. El ZTC está a corrientes de unos pocos $\mu$A normalizados, mientras que para tener sensibilidad útil los FG tienen que trabajar a cientos de $\mu$A. Por la Ecuación \eqref{eq:sfox}, $S_I$ crece como $\sqrt{I_D}$, mientras que $|\alpha_I|$ crece aproximadamente como $I_D$. Entonces el error térmico $|\alpha_I|/S_I$ crece como $\sqrt{I_D}$, y trabajar cerca del ZTC, aunque elimina la deriva térmica, implica resignar la mayor parte de la sensibilidad. Las implicancias numéricas se ven en la Sección de figuras de mérito.
+%FIN NUEVO
+
+%NUEVO: resultados de ruido
+\section{Ruido eléctrico}
+\label{sec:ruido}
+Hasta acá caracterizamos cuánto cambia la corriente con la dosis. Para saber qué dosis mínima podemos distinguir falta la otra mitad: cuánto cambia la corriente sin que haya dosis. Con el banco descripto en la Sección~\ref{sec:banco_ruido}, se midieron series de dos horas en PFGIW1, PFGIW2 y PFGIP2, en los cinco niveles de carga normalizados.
+
+\subsection{Series temporales y deriva térmica}
+En la Figura~\ref{fig:ruido_serie} se muestra un ejemplo de serie temporal junto con la temperatura registrada por el NTC durante la misma medición. Lo primero que se observa es que la corriente no fluctúa alrededor de un valor fijo, sino que tiene una deriva lenta de algunas décimas de $\mu$A a lo largo de las dos horas. En todas las series la corriente final quedó por debajo de la inicial, salvo dos casos del PFGIW1, con variaciones de entre $0,05$ y $1\,\mu$A.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Corriente vs tiempo a corto plazo PFGIW2 a 200uA.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Evolución de Temperatura vs Tiempo durante medición de ruido PFGIW2 a 200uA.png}
+    \end{minipage}
+    \caption{Corriente (izquierda) y temperatura (derecha) durante la medición de ruido del PFGIW2 a $200\,\mu$A.}
+    \label{fig:ruido_serie}
+\end{figure}
+% TODO verificar: si la figura de corriente se exportó con la deriva restada o sin restar (checkbox "restar deriva" del script).
+
+La temperatura del laboratorio se mantuvo entre $17,9$ y $20,3\,^\circ$C, y dentro de cada serie varió muy poco: entre $0,08$ y $0,9\,^\circ$C de punta a punta. Si recordamos que en la Sección~\ref{sec:temp} medimos coeficientes de entre $-0,2$ y $-0,8\,\mu$A/°C para PFGIW2 y PFGIP2, una variación de $0,3\,^\circ$C explica derivas de entre $0,05$ y $0,25\,\mu$A, que es justamente el orden observado. Es decir, buena parte de lo que a simple vista parece ruido de baja frecuencia es la respuesta del sensor a la temperatura ambiente.
+
+Al restar la componente correlacionada con la temperatura (Sección~\ref{sec:banco_ruido}), el desvío estándar baja en la mayoría de las series, en algunos casos a menos de la mitad (Cuadro~\ref{tab:ruido}). Pero hay que leer este procedimiento con cuidado. Cuando la temperatura apenas se mueve durante la serie, la recta $I_D$ contra $T$ se ajusta sobre un rango de pocas centésimas de grado, y su pendiente deja de representar un coeficiente térmico: absorbe cualquier deriva lenta que esté correlacionada con el tiempo, sea térmica o no. El caso más claro es el PFGIW1 a $350\,\mu$A, donde la temperatura varió solo $0,08\,^\circ$C y la pendiente ajustada dio $-18,6\,\mu$A/°C, casi seis veces el $\alpha_I$ medido en el \textit{chuck} térmico para la misma corriente. En ese caso lo que se restó fue, en realidad, la deriva total. Los valores de $\sigma_I$ corregidos deben entenderse, entonces, como el ruido que queda tras quitar la deriva lenta, más que como el ruido con la temperatura descontada.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{5}{c}{$\sigma_I$ [nA] sin corregir / corregido} \\
+Corriente normalizada [$\mu$A] & 100 & 150 & 200 & 250 & 350 \\
+\midrule
+PFGIW1 & 112 / 94 & 251 / 107 & 107 / 107 & 154 / 47 & 365 / 157 \\
+PFGIW2 & 36 / 4,5 & 39 / 39 & 75 / 36 & 57 / 35 & 64 / 35 \\
+PFGIP2 & 43 / 8,7 & 44 / 33 & 57 / 46 & 104 / 36 & 81 / 44 \\
+\bottomrule
+\end{tabular}
+\caption{Desvío estándar de la corriente en las series de ruido de $7200$\,s, antes y después de restar la componente correlacionada con la temperatura. Las corrientes reales del PFGIW1 son cuatro veces las normalizadas.}
+\label{tab:ruido}
+\end{table}
+
+\subsection{Desvío en función del nivel de carga}
+En la Figura~\ref{fig:sigma_vs_id} se grafica $\sigma_I$ corregido en función de la corriente normalizada. En PFGIW2 y PFGIP2 el ruido queda en una banda bastante estrecha, entre $33$ y $46$\,nA, para todas las corrientes desde $150\,\mu$A. Los dos valores a $100\,\mu$A, de $4,5$ y $8,7$\,nA, se apartan claramente del resto. Ambos coinciden con las series en que el ajuste térmico tuvo mayor efecto, por lo que no está claro si reflejan un ruido realmente menor a baja corriente o una corrección demasiado agresiva.
+% TODO: repetir la medición a 100 uA en PFGIW2 y PFGIP2 para confirmar.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Desvío estándar del ruido neto vs Corrientes Normalizadas.png}
+    \caption{Desvío estándar del ruido, con la deriva térmica restada, en función de la corriente normalizada.}
+    \label{fig:sigma_vs_id}
+\end{figure}
+
+El PFGIW1 tiene desvíos de dos a cuatro veces mayores, pero también maneja corrientes cuatro veces mayores. Si se divide su $\sigma_I$ por su $W/L$, queda entre $12$ y $39$\,nA, del mismo orden que los otros dos. Que el ruido escale con la corriente, y no con el área del FG, sugiere que lo domina el transistor lector y la instrumentación, y no algún mecanismo asociado al FG o al óxido de campo.
+
+\subsection{Contenido espectral}
+Con una muestra cada $4$\,s, la densidad espectral de potencia (calculada por el método de Welch, con ventanas de Hann de 256 muestras) cubre desde unos $10^{-3}$ hasta $0,125$\,Hz. En casi todas las series, la densidad espectral cae con una pendiente cercana a $-1$ en escala logarítmica, es decir $S_I(f) \propto 1/f$. Ese es el comportamiento típico del ruido \textit{flicker} de los MOSFET, asociado a la captura y emisión de portadores por trampas cerca de la interfaz óxido-semiconductor. Las excepciones son otra vez las dos series a $100\,\mu$A de PFGIW2 y PFGIP2, con pendientes cercanas a $-0,5$, lo que refuerza la idea de que allí la resta de la deriva modificó la forma del espectro.
+% TODO: insertar figura de PSD (el script la calcula, falta exportarla).
+
+Que el ruido sea $1/f$ tiene una consecuencia práctica. En un ruido blanco, promediar más muestras siempre mejora la resolución; en un ruido $1/f$, la potencia se concentra justamente en las frecuencias bajas, así que alargar la medición no lo reduce de la misma forma. Para un dosímetro que compara lecturas separadas por horas, como en la aplicación, esto significa que el $\sigma_I$ medido en dos horas es una estimación optimista del error entre lecturas más espaciadas.
+%FIN NUEVO
+
 \section{Figuras de mérito}
 Finalmente, para cerrar el análisis de los sensores, se buscó sumar a las curvas de sensibilidad alguna forma de representar la comparación entre los distintos dispositivos en distintos niveles de carga.
 
-En un ambiente ruidoso, las fluctuaciones estocásticas afectan la medición de corriente de los dispositivos, y, ya que la forma de estimar la dosis recibida es indirectamente a través de la diferencia de corrientes medidas, un error en la corriente por ruido se traduce directamente en un error en dosis por ruido. Se calculó como $e_{\sigma} = \frac{\sigma_I}{S_I}$, la comparación puede verse en la Figura \ref{fig:error_ruido}
+En un ambiente ruidoso, las fluctuaciones estocásticas afectan la medición de corriente de los dispositivos, y, ya que la forma de estimar la dosis recibida es indirectamente a través de la diferencia de corrientes medidas, un error en la corriente por ruido se traduce directamente en un error en dosis por ruido. Se calculó como
+\begin{equation}
+e_{\sigma} = \frac{\sigma_I}{S_I}
+\label{eq:esigma}
+\end{equation}
+donde $\sigma_I$ es el desvío del ruido neto de la Sección \ref{sec:ruido} y $S_I$ es la sensibilidad sin normalizar de la tanda 2 interpolada en la misma corriente. La comparación puede verse en la Figura \ref{fig:error_ruido}
 
 \begin{figure}[H]
     \centering
@@ -210,10 +327,20 @@ En un ambiente ruidoso, las fluctuaciones estocásticas afectan la medición de 
     \caption{Error de dosis equivalente por ruido.}
     \label{fig:error_ruido}
 \end{figure}
-Por otro lado, se planteó lo mismo para la temperatura. Teniendo el coeficiente térmico de los dispositivos para distintos niveles de carga, y, suponiendo una amplitud térmica de $\Delta\,T = 10\,^\circ$, calculamos el error en dosis equivalente por temperatura como $e_T = \frac{\alpha_I}{S_I}$, el resultado puede verse en la Figura \ref{fig:error_temperatura}
+Por otro lado, se planteó lo mismo para la temperatura. Teniendo el coeficiente térmico de los dispositivos para distintos niveles de carga, calculamos el error en dosis equivalente por temperatura. Una variación de temperatura $\Delta T$ entre dos lecturas produce un cambio de corriente $\alpha_I\,\Delta T$ que el sensor no puede distinguir de un cambio por dosis, así que el error es
+\begin{equation}
+e_T = \frac{|\alpha_I|\,\Delta T}{S_I}
+\label{eq:eT}
+\end{equation}
+En la Figura \ref{fig:error_temperatura} se grafica el error por unidad de temperatura, $|\alpha_I|/S_I$, en cGy/°C; para una variación concreta basta multiplicar por $\Delta T$. Por ejemplo, con $\Delta T = 10\,^\circ$C, que es una variación razonable entre una lectura de mañana y otra de tarde en un ambiente sin control térmico, el error va de unos $40$\,cGy a $100\,\mu$A hasta más de $1$\,Gy a $350\,\mu$A
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\linewidth]{error_temperatura.png}
-    \caption{Error de dosis equivalente por temperatura.}
+    \caption{Error de dosis equivalente por temperatura, por grado de variación.}
     \label{fig:error_temperatura}
 \end{figure}
+
+%NUEVO
+Comparando las Figuras \ref{fig:error_ruido} y \ref{fig:error_temperatura} se ve que, en las condiciones de este trabajo, la temperatura domina por lejos. El ruido eléctrico deja errores por debajo de $1$\,cGy en todos los casos; una variación de un solo grado ya produce entre $2$ y $15$\,cGy. Esto también cambia la pregunta de cuál es el mejor punto de carga. Mirando solo la sensibilidad, convendría trabajar con la mayor corriente posible; mirando la temperatura, conviene bajar, porque $|\alpha_I|$ crece con la corriente más rápido que $S_I$. Con los datos medidos, el mejor compromiso está en las corrientes bajas del rango, cerca de $100$ a $150\,\mu$A normalizados, y una mejora real requeriría acercarse al ZTC o compensar la temperatura, por ejemplo midiendo un STD en el mismo \textit{die} como referencia.
+% TODO verificar: e_T de PFGIW1 a 150 uA (1,7 cGy/°C) sale bajo porque la S_I interpolada ahí tiene un pico (69 uA/Gy), probablemente ruido del método de ventanas.
+%FIN NUEVO

@@ -86,7 +86,7 @@ El FGMOSFET de canal P resuelve ambos puntos. El nodo del Floating Gate (FG) est
 
 Visto como un transistor estándar, esto equivale a reducir $|V_G|$. El punto de operación se desplaza sobre la curva de transferencia y cae la corriente $I_D$. Midiendo la diferencia de $I_D$ antes y después de la exposición se estima la dosis recibida. Así, el dosímetro opera de forma \textit{pasiva}, sin fuentes de alimentación ni polarización durante la irradiación.
 
-Para ganar sensibilidad en procesos CMOS modernos se extiende el área del FG fuera de la zona activa del canal, apoyándolo sobre el óxido de campo (\textit{Field Oxide} o FOX), como muestra la Figura ???. Como el espesor del óxido de campo ($t_{fox}$) es uno o dos órdenes de magnitud mayor que el del óxido de compuerta ($t_{gox}$), aumenta mucho el volumen disponible para recolectar carga inducida por radiación, y la sensibilidad $S$ escala aproximadamente con $t_{fox}^2$. Además, al estar el FG confinado por barreras de potencial altas, la neutralización de carga es acumulativa y estable en el tiempo, lo que mitiga el \textit{fading}. El modelo capacitivo del FG y la deducción de la sensibilidad se desarrollan en el Capítulo \ref{cap:dispositivos}.
+Para ganar sensibilidad en procesos CMOS modernos se extiende el área del FG fuera de la zona activa del canal, apoyándolo sobre el óxido de campo (\textit{Field Oxide} o FOX), como muestra la Figura \ref{fig:corte_pfgiw}. Como el espesor del óxido de campo ($t_{fox}$) es uno o dos órdenes de magnitud mayor que el del óxido de compuerta ($t_{gox}$), aumenta mucho el volumen disponible para recolectar carga inducida por radiación, y la sensibilidad $S$ escala aproximadamente con $t_{fox}^2$. Además, al estar el FG confinado por barreras de potencial altas, la neutralización de carga es acumulativa y estable en el tiempo, lo que mitiga el \textit{fading}. El modelo capacitivo del FG y la deducción de la sensibilidad se desarrollan en el Capítulo \ref{cap:dispositivos}.
 
 \subsection{Sensibilidad a la radiación}
 \label{subsec:sens}
@@ -237,7 +237,7 @@ Sin campo eléctrico externo, el diagrama de bandas es el de la Figura \ref{tikz
     \caption{Diagrama de bandas de la estructura con tensión aplicada}
     \label{tikz:cone}
 \end{figure}
-Con un campo alto en la barrera dieléctrica (típicamente $E_{to} > 6\,\text{MV/cm}$), los electrones del CG ven una barrera triangular lo bastante angosta como para atravesarla por efecto túnel. La densidad de corriente de FN está dada por:
+Con un campo alto en la barrera dieléctrica (típicamente $E_{to} > 6\,\text{MV/cm}$), los electrones del inyector ven una barrera triangular lo bastante angosta como para atravesarla por efecto túnel. La densidad de corriente de FN está dada por:
 \begin{equation}
 J_{FN} = A \cdot E_{to}^2 \cdot \exp\left(-\frac{B}{E_{to}}\right)
 \label{eq:FN}
@@ -304,10 +304,12 @@ donde $E_{to}$ es el campo eléctrico en el óxido de túnel, y $A$ y $B$ son co
     \caption{Diagrama de bandas de la estructura con tensión aplicada luego de la inyeccion}
     \label{tikz:postfn}
 \end{figure}
-Como el FG está aislado, la carga inyectada se acumula y genera una tensión $V_{FG}$ que apantalla el campo aplicado $E_{to}$. La corriente de FN cae de forma exponencial a medida que el FG se carga y tiende a saturar, de manera análoga a la carga de un capacitor (Figura ???). Este mecanismo permite llevar el sensor a un nivel de carga que maximice la sensibilidad, irradiarlo y volver a cargarlo en ciclos sucesivos.
+Como el FG está aislado, la carga inyectada se acumula y genera una tensión $V_{FG}$ que apantalla el campo aplicado $E_{to}$. La corriente de FN cae de forma exponencial a medida que el FG se carga y tiende a saturar, de manera análoga a la carga de un capacitor (Sección \ref{sec:pulsos}).
+% TODO: cuando esté la curva de inyección (I_D vs número de pulsos), referenciarla acá. Este mecanismo permite llevar el sensor a un nivel de carga que maximice la sensibilidad, irradiarlo y volver a cargarlo en ciclos sucesivos.
 
-Los dispositivos de este trabajo no tienen Control Gate porque su acople capacitivo reduce la sensibilidad a la radiación (Sección \ref{sec:modelo_cap}). Su arquitectura se detalla en el Capítulo \ref{cap:dispositivos}, pero en esencia consiste en dos transistores MOSFET de canal P que comparten un único FG, un lector y un inyector fabricados sobre un sustrato tipo P con pozos NWELL. En el inyector valen los mismos diagramas de bandas, pero los electrones se inyectan aplicando un pulso negativo al contacto del pozo NWELL (junto con su Drain y Source), manteniendo los terminales del lector a referencia y dejando el sustrato P flotante para evitar la conducción de junturas parásitas. De este modo, la corriente de FN atraviesa el óxido del inyector directamente hacia el FG.
-% TODO: confirmar espesores de óxido del lector y del inyector.
+Los dispositivos de este trabajo no tienen Control Gate porque su acople capacitivo reduce la sensibilidad a la radiación (Sección \ref{sec:modelo_cap}). Su arquitectura se detalla en el Capítulo \ref{cap:dispositivos}, pero en esencia consiste en un transistor MOSFET de canal P, el lector, y un inyector que comparten un único FG, fabricados sobre un sustrato tipo P con pozos NWELL. En tres de los cuatro dispositivos estudiados (los PFGIW) el inyector es también un PMOS dentro de un NWELL; en el cuarto (PFGIP2) es una placa de poly2 sobre el FG, y el túnel ocurre a través del óxido de interpoly (Sección \ref{sec:proceso}). %NUEVO (corrección)
+En el inyector de NWELL valen los mismos diagramas de bandas, pero los electrones se inyectan aplicando un pulso negativo al contacto del pozo NWELL (junto con su Drain y Source), manteniendo los terminales del lector a referencia y dejando el sustrato P flotante para evitar la conducción de junturas parásitas. De este modo, la corriente de FN atraviesa el óxido del inyector directamente hacia el FG.
+Los espesores de los óxidos involucrados se resumen en el Cuadro \ref{tab:proceso}. %NUEVO
 
 En óxidos muy delgados (de pocos nanómetros) domina el túnel directo, pero no es relevante en estos dispositivos por el espesor de sus óxidos.
 
@@ -319,7 +321,7 @@ Las hipótesis del trabajo son:
     \item El aislamiento eléctrico del Floating Gate mitiga el \textit{fading} de la carga almacenada.
 \end{itemize}
 
-El objetivo general es estudiar y caracterizar la respuesta a la radiación de transistores de compuerta flotante (FGMOSFET) de canal P con inyector de NWELL, fabricados en un proceso CMOS estándar, y modelar su desempeño como sensores.
+El objetivo general es estudiar y caracterizar la respuesta a la radiación de transistores de compuerta flotante (FGMOSFET) de canal P con inyector de NWELL y de poly2, fabricados en un proceso CMOS estándar, y modelar su desempeño como sensores.
 
 Los objetivos específicos son:
 \begin{itemize}
@@ -327,7 +329,7 @@ Los objetivos específicos son:
     \item Estudiar la evolución temporal de los dispositivos cargados e irradiados con una fuente beta de $^{90}$Sr.
     \item Calcular la sensibilidad normalizada (en mV/Gy) y sin normalizar (en $\mu$A/Gy) de los dispositivos.
     \item Caracterizar el coeficiente térmico de la corriente ($\alpha_I$) para distintos niveles de carga del Floating Gate.
-    % TODO: ruido en distintos niveles de carga. Definir qué se hace con el ruido
+    \item Medir el ruido eléctrico de la corriente de lectura en distintos niveles de carga y traducirlo, junto con el coeficiente térmico, a un error equivalente en dosis. %NUEVO
 \end{itemize}
 
 El Capítulo 2 describe los dispositivos estudiados junto con su modelo capacitivo y teórico de sensibilidad. El Capítulo 3 detalla los bancos de medición y los protocolos experimentales. El Capítulo 4 presenta y discute los resultados, y el Capítulo 5 reúne las conclusiones y el trabajo futuro.

@@ -2,11 +2,114 @@
 \label{cap:dispositivos}
 
 \section{Descripción del proceso tecnológico y topología de los dispositivos}
+\label{sec:proceso}
 Los dosímetros estudiados son transistores FGMOSFET de canal P fabricados en un nodo tecnológico de 500\,nm. Cada sensor está formado por dos transistores acoplados a una misma compuerta flotante, uno dedicado a la lectura del estado del dispositivo (Lector) y otro diseñado para la inyección de carga (Inyector).
+
+%NUEVO: descripción del proceso, capas y espesores
+El proceso es un CMOS comercial de $0,5\,\mu$m de la familia de $3,3$\,V, sin ningún paso de fabricación agregado para el sensor. Esto es lo que buscamos: que el dosímetro se pueda integrar en el mismo \textit{die} que el resto de la electrónica sin pagar un proceso dedicado, como sí ocurre con el RADFET. La contracara es que no elegimos ninguno de los espesores de óxido; vienen dados por la fundición y hay que diseñar alrededor de ellos.
+% TODO: nombre de la fundición / PDK (no conocido por el autor). El die figura como MOSISV72M en los nombres de archivo.
+
+Para entender de dónde salen esos óxidos, hagamos un breve repaso del flujo de fabricación. Se parte de una oblea de silicio tipo P, que hace de sustrato común a todo el circuito. Los transistores de canal P no pueden fabricarse directamente sobre ese sustrato, así que primero se implantan pozos tipo N (NWELL) en las zonas donde irán los PMOS. Después se definen las zonas activas, que son las regiones donde va a haber transistores, y en todo el resto se hace crecer un óxido grueso por oxidación térmica localizada (LOCOS, \textit{LOCal Oxidation of Silicon}). Ese es el óxido de campo, cuya función original es aislar eléctricamente a los transistores vecinos entre sí. Sobre las zonas activas se crece luego el óxido de compuerta, mucho más delgado, y encima se deposita y define la primera capa de polisilicio (poly1), que forma las compuertas. El proceso ofrece además una segunda capa de polisilicio (poly2), separada de poly1 por un óxido de interpoly, pensada originalmente para fabricar capacitores. Las implantaciones de Source y Drain se hacen autoalineadas con el poly1, y por último se depositan los dieléctricos intermedios, los contactos y las capas de metal.
+
+Esta última apreciación nos lleva a la idea central del diseño: el Floating Gate es simplemente un trozo de poly1 que no se conecta a ningún contacto. Donde pasa por encima de una zona activa forma la compuerta de un transistor; donde pasa por encima del óxido de campo, forma un capacitor de óxido grueso contra el sustrato. Extender el FG sobre el óxido de campo es, entonces, gratis desde el punto de vista del proceso.
+
+Los espesores relevantes, tomados de los trabajos previos del laboratorio sobre el mismo proceso \cite{tesis-lunimo,tesis-genovese}, se resumen en el Cuadro \ref{tab:proceso}.
+% TODO confirmar con el usuario / tutor los espesores y capacitancias del Cuadro tab:proceso
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Óxido & Símbolo & Espesor [nm] & Capacitancia por unidad de área [fF/$\mu$m$^2$] \\
+\midrule
+Óxido de compuerta & $t_{gox}$ & $14$ & $C'_{gox} = 2,4$ \\
+Óxido de campo (LOCOS) & $t_{fox}$ & $288$ & $C'_{fox} = 0,12$ \\
+Óxido de interpoly & $t_{ipo}$ & $33,5$ & $C'_{ipo} = 0,90$ \\
+\bottomrule
+\end{tabular}
+\caption{Óxidos del proceso CMOS de $0,5\,\mu$m utilizados en los dispositivos \cite{tesis-lunimo,tesis-genovese}.}
+\label{tab:proceso}
+\end{table}
+
+El óxido de campo es unas 20 veces más grueso que el de compuerta. Recordando que la sensibilidad escala aproximadamente con $t_{fox}^2$ (Sección \ref{sec:sens_teorica}), ese factor 20 en espesor se traduce, a igualdad del resto de los parámetros, en un factor del orden de 400 en sensibilidad frente a un transistor que solo recolecte carga en su óxido de compuerta. Por eso el diseño intenta que casi toda el área del FG quede sobre óxido de campo.
+
+\subsection{Corte transversal}
+\label{subsec:corte}
+En la Figura \ref{fig:corte_pfgiw} se muestra un corte transversal esquemático de un dispositivo PFGIW. Se distinguen las tres regiones sobre las que se apoya el FG: a la izquierda, el transistor lector, un PMOS dentro de su propio NWELL con Source y Drain P+; en el centro, la gran extensión del FG sobre el óxido de campo; y a la derecha, el inyector, otro PMOS de área mínima dentro de un segundo NWELL, con su Drain, Source y contacto de pozo cortocircuitados en un único terminal. Los espesores no están a escala: si lo estuvieran, el óxido de compuerta sería una línea invisible al lado del óxido de campo.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+    % Sustrato P
+    \fill[gray!12] (0,0) rectangle (14,2.2);
+    \node at (7,0.35) {Sustrato tipo P};
+    % NWELL lector
+    \fill[orange!20] (0.4,0.9) rectangle (4.2,2.2);
+    \node at (2.3,1.1) {NWELL};
+    % NWELL inyector
+    \fill[orange!20] (10.8,0.9) rectangle (13.6,2.2);
+    \node at (12.2,1.1) {NWELL};
+    % Zona activa del lector (corte a lo ancho del canal: S y D quedan fuera del plano)
+    \fill[cyan!50] (0.8,2.2) rectangle (3.8,2.32);
+    \node at (2.3,1.85) {canal P};
+    % Zona activa del inyector y contacto de pozo N+
+    \fill[cyan!50] (11.2,2.2) rectangle (12.6,2.32);
+    \fill[blue!30] (12.9,1.75) rectangle (13.4,2.2);  \node at (13.15,1.95) {N$^+$};
+    % Óxido de campo (LOCOS)
+    \fill[cyan!25] (3.8,2.2) .. controls (4.1,2.2) and (4.4,2.95) .. (4.9,2.95)
+        -- (10.1,2.95) .. controls (10.6,2.95) and (10.9,2.2) .. (11.2,2.2)
+        .. controls (10.9,2.2) and (10.6,1.6) .. (10.1,1.6)
+        -- (4.9,1.6) .. controls (4.4,1.6) and (4.1,2.2) .. (3.8,2.2) -- cycle;
+    \node at (7.5,2.25) {Óxido de campo ($t_{fox}$)};
+    % Floating Gate (poly1)
+    \draw[green!45!black!60, line width=7pt, line join=round]
+        (0.8,2.46) -- (3.8,2.46) .. controls (4.1,2.46) and (4.4,3.09) .. (4.9,3.09)
+        -- (10.1,3.09) .. controls (10.6,3.09) and (10.9,2.46) .. (11.2,2.46) -- (12.6,2.46);
+    \node[white] at (8.6,3.09) {\textbf{poly1}};
+    % Etiquetas
+    \draw[<-] (2.3,2.6) -- (2.3,3.7) node[above,align=center] {Lector\\(S y D fuera del plano)};
+    \draw[<-] (11.9,2.6) -- (11.9,3.7) node[above,align=center] {Inyector\\(D, S y pozo $\to V_{inj}$)};
+    \draw[<-] (7.5,3.2) -- (7.5,3.7) node[above] {Floating Gate};
+    \draw (13.15,2.2) -- (13.15,3.0) node[right] {$V_{inj}$};
+\end{tikzpicture}
+\caption{Corte transversal esquemático (sin escala) de un dispositivo PFGIW, tomado a lo ancho de los canales del lector y del inyector: lector, extensión del FG sobre óxido de campo e inyector de NWELL.}
+\label{fig:corte_pfgiw}
+\end{figure}
+
+El PFGIP2 se diferencia en el inyector. En lugar de un transistor de NWELL, tiene una placa de poly2 de $6\times6\,\mu$m$^2$ apoyada sobre el FG y separada de él por el óxido de interpoly, como muestra la Figura \ref{fig:corte_pfgip}. El túnel de Fowler-Nordheim ocurre entonces a través de ese óxido de $33,5$\,nm, desde el poly2 hacia el poly1, y no a través de un óxido de compuerta. Este dispositivo es el que en \cite{tesis-lunimo} se estudió con el nombre FG-INY-P y se incluye aquí como punto de contacto con los resultados previos del laboratorio.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+    \fill[gray!12] (0,0) rectangle (9,1.4);
+    \node at (4.5,0.4) {Sustrato tipo P};
+    \fill[cyan!25] (0.5,1.4) rectangle (8.5,2.0);
+    \node at (2.5,1.7) {Óxido de campo};
+    \fill[green!45!black!40] (0.8,2.0) rectangle (8.2,2.35);
+    \node[white] at (2.5,2.18) {\textbf{poly1 (FG)}};
+    \fill[cyan!50] (5.5,2.35) rectangle (7.0,2.5);
+    \fill[violet!45] (5.5,2.5) rectangle (7.0,2.85);
+    \node[white] at (6.25,2.68) {\textbf{poly2}};
+    \draw (6.25,2.85) -- (6.25,3.6) node[above] {$V_{inj}$};
+    \draw[<-] (7.0,2.43) -- (8.0,3.1) node[right] {óxido de interpoly ($t_{ipo}$)};
+\end{tikzpicture}
+\caption{Corte esquemático (sin escala) del inyector de poly2 del PFGIP2. El lector, no dibujado, es igual al de la Figura \ref{fig:corte_pfgiw}.}
+\label{fig:corte_pfgip}
+\end{figure}
+
+\subsection{Layout de los dispositivos}
+\label{subsec:layout}
+% TODO: insertar foto del die / captura del layout de PFGIW1, PFGIW2, PFGIW3, PFGIP2, STD1 y STD2 con sus nombres
+% \begin{figure}[H] \centering \includegraphics[width=0.9\linewidth]{layout_die.png}
+% \caption{Layout de los dispositivos estudiados.} \label{fig:layout} \end{figure}
+Vistos desde arriba, todos los dispositivos tienen la misma organización: una gran placa rectangular de poly1, que es el FG, con el lector en un extremo y el inyector en otro. El lector puede estar partido en varios \textit{fingers} en paralelo (multiplicidad $m$), lo que permite lograr un $W$ total grande sin que el transistor quede excesivamente largo en una dirección. El inyector de los PFGIW es un transistor de $1,8\times2,4\,\mu$m$^2$, que es prácticamente el mínimo que admiten las reglas de diseño del proceso.
+
+El PFGIW3 aparece en el \textit{die} con el nombre ``PFGIW XFAB-like''; a lo largo de este trabajo lo llamamos PFGIW3. Su lector es muy distinto al de los otros: catorce \textit{fingers} de $100\times25\,\mu$m$^2$, que suman unas $35\,000\,\mu$m$^2$ de óxido de compuerta debajo del FG. Como veremos en la Sección \ref{sec:alpha_disp}, esto tiene consecuencias directas sobre su sensibilidad.
+%FIN NUEVO
 
 \section{Modelo capacitivo del Floating Gate}
 \label{sec:modelo_cap}
-Al estar aislado, el potencial del FG no se fija desde el exterior, sino que queda determinado por la carga almacenada en él y los acoples capacitivos con los nodos vecinos. Este modelo permite calcular $V_{FG}$ a partir de la carga, determinar qué fracción de la tensión aplicada en el inyector cae sobre el óxido de inyección y obtener la sensibilidad a la radiación (Sección \ref{sec:sens_teorica}). Sigue el planteo de \cite{4}, adaptado al inyector de NWELL, cuya estructura física se describe en la Sección \ref{sec:estructura}.
+Al estar aislado, el potencial del FG no se fija desde el exterior, sino que queda determinado por la carga almacenada en él y los acoples capacitivos con los nodos vecinos. Este modelo permite calcular $V_{FG}$ a partir de la carga, determinar qué fracción de la tensión aplicada en el inyector cae sobre el óxido de inyección y obtener la sensibilidad a la radiación (Sección \ref{sec:sens_teorica}). Sigue el planteo de \cite{4}, adaptado a los inyectores de los dispositivos de este trabajo, cuya estructura física se describe en la Sección \ref{sec:estructura}. %NUEVO (corrección: no todos los inyectores son de NWELL)
 
 \begin{figure}[H]
     \centering
@@ -28,7 +131,7 @@ Al estar aislado, el potencial del FG no se fija desde el exterior, sino que que
 
 El FG se acopla capacitivamente a tres regiones como se ve en la Figura \ref{sch:cap}:
 \begin{itemize}
-    \item \textbf{Inyector:} capacitancia $C_{inj} = \varepsilon_{ox} A_{iny}/t_{iny}$ a través del óxido del transistor inyector, de espesor $t_{iny}$.
+    \item \textbf{Inyector:} capacitancia $C_{inj} = \varepsilon_{ox} A_{iny}/t_{iny}$ a través del óxido del inyector, de espesor $t_{iny}$. En los PFGIW es el óxido de compuerta del transistor inyector ($t_{iny} = t_{gox}$); en el PFGIP2 es el óxido de interpoly ($t_{iny} = t_{ipo}$). %NUEVO
     \item \textbf{Óxido de campo:} capacitancia $C_{fox} = \varepsilon_{ox} A_{fox}/t_{fox}$ hacia el sustrato.
     \item \textbf{Transistor lector:} capacitancia total de óxido de compuerta $C_{gox} = \varepsilon_{ox} A_{gox}/t_{gox}$ hacia el canal y los terminales (Drain y Source) del transistor lector.
 \end{itemize}
@@ -109,7 +212,8 @@ El peso de cada óxido en la suma lo da su volumen $A\,t_{ox}$. Como el óxido d
 \begin{equation}
 A_{fox}\,t_{fox} \gg A_{gox}\,t_{gox},\; A_{iny}\,t_{iny}
 \end{equation}
-% TODO: verificar esta relación con los valores de cada dispositivo
+%NUEVO
+Con los espesores del Cuadro \ref{tab:proceso} y las áreas del Cuadro \ref{tab:dimensiones} esto se cumple holgadamente en los cuatro dispositivos. En el PFGIW1, por ejemplo, el volumen de óxido de campo bajo el FG es de unos $5\times10^{4}\,\mu$m$^3$, contra $5,6\,\mu$m$^3$ de óxido de compuerta en el lector y menos de $0,1\,\mu$m$^3$ en el inyector. Aun en el PFGIW3, cuyo lector es enorme, la relación es de casi 100 a 1 ($4,2\times10^{4}$ contra $490\,\mu$m$^3$).
 y la ecuación \eqref{eq:sgeneral} se reduce a:
 \begin{equation}
 S_I \approx \frac{2\sqrt{k\,I_D}}{C_{sum}}\,q\,g_0\,A_{fox}\,t_{fox}\,f_Y(E_{fox})\,(1 - f_T)
@@ -133,8 +237,31 @@ De \eqref{eq:sfox} se desprende que $S_I$:
 \end{itemize}
 Esto justifica extender el FG sobre el óxido de campo y usar un inyector de área mínima.
 
-% TODO: valores de alfa y t_fox, t_gox, t_iny para cada dispositivo
+%NUEVO
+\subsection{Factor de acople $\alpha$ de cada dispositivo}
+\label{sec:alpha_disp}
+El volumen de óxido manda en la carga que se genera, pero no es lo único que importa: esa carga hay que convertirla en tensión, y ahí entra $\alpha$. Con las capacitancias por unidad de área del Cuadro \ref{tab:proceso} se puede calcular para cada dispositivo. Tomamos $A_{gox} = W\,L\,m$ para el lector, el área del inyector del Cuadro \ref{tab:dimensiones} con el óxido que corresponde a cada tipo, y como área de óxido de campo el área del FG menos las dos anteriores. El resultado está en el Cuadro \ref{tab:alpha}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+ & PFGIW1 & PFGIW2 & PFGIW3 & PFGIP2 \\
+\midrule
+$C_{fox}$ [pF] & $21,6$ & $5,39$ & $17,4$ & $4,75$ \\
+$C_{gox}$ [pF] & $0,96$ & $0,24$ & $84,0$ & $0,96$ \\
+$C_{inj}$ [fF] & $10,4$ & $10,4$ & $10,4$ & $32,4$ \\
+$\alpha$ & $0,957$ & $0,956$ & $0,172$ & $0,827$ \\
+\bottomrule
+\end{tabular}
+\caption{Capacitancias del FG y factor de acople $\alpha$ calculados a partir de la geometría.}
+\label{tab:alpha}
+\end{table}
+% TODO confirmar con el usuario: se supuso que el FG cubre el lector completo (A_gox = W L m) y que el inyector de NWELL usa el óxido de compuerta.
+
+El valor del PFGIP2 coincide con el $\alpha = 0,824$ calculado en \cite{tesis-lunimo} para el mismo dispositivo, lo que da cierta confianza en las áreas y espesores usados. PFGIW1 y PFGIW2 quedan muy cerca de 1, que es lo que se busca con el diseño. El caso llamativo es el PFGIW3: su lector de catorce \textit{fingers} tiene tanta área de óxido de compuerta que $C_{gox}$ es casi cinco veces mayor que $C_{fox}$, y $\alpha$ cae a $0,17$. Dicho de otra forma, de cada cinco unidades de carga que llegan al FG, cuatro se ``gastan'' en el capacitor del lector y solo una se ve como cambio de tensión. Según \eqref{eq:sfox}, a igual $f_Y$ y $f_T$, el PFGIW3 debería tener una sensibilidad normalizada unas $5,5$ veces menor que la de los PFGIW1 y PFGIW2. Esto se contrasta con las mediciones en el Capítulo 4.
 % TODO: comparar con la sensibilidad medida (Capítulo 4) y ajustar f_T
+%FIN NUEVO
 
 \subsection{Relación con la sensibilidad normalizada}
 Por cómo se definió $\Delta V_{FG_{eq}}$ en la Sección \ref{subsec:sens}, la variación de corriente es $\Delta I_D = g_m\,\Delta V_{FG_{eq}}$, donde $g_m$ es la pendiente de la curva de transferencia del transistor estándar con igual $W/L$ en ese punto de operación. Por lo tanto:
@@ -143,15 +270,19 @@ S_V = \frac{S_I}{g_m} = \frac{1}{C_{sum}}\,q\,g_0 \sum_i (1 - f_{T,i})\,A_i\,t_{
 \end{equation}
 $S_V$ no depende de $W/L$ y solo varía con $I_D$ a través de $f_Y(E)$. Por eso sirve para comparar dispositivos de distintas geometrías, mientras que $S_I$ define la respuesta en la aplicación real.
 
-\section{Estructura del transistor con inyector de NWELL}
+\section{Estructura de los dispositivos e inyección}
 \label{sec:estructura}
-Como se ve en el corte lateral de la Figura ???, ambos transistores comparten un único Floating Gate. Del lado derecho se ubica el transistor inyector, fabricado dentro de un pozo NWELL sobre el sustrato tipo P, con sus terminales de Drain, Source y contacto de pozo cortocircuitados en un único nodo (inyector).
+Como se ve en el corte de la Figura \ref{fig:corte_pfgiw}, ambos transistores comparten un único Floating Gate. Del lado derecho se ubica el transistor inyector, fabricado dentro de un pozo NWELL sobre el sustrato tipo P, con sus terminales de Drain, Source y contacto de pozo cortocircuitados en un único nodo (inyector).
 
 Para inyectar electrones al FG se aplica un pulso negativo ($V_{inj} < 0$) en el inyector, manteniendo a referencia los terminales del lector y dejando el sustrato P flotante. De ese modo, el potencial del sustrato se acomoda sin que la juntura NWELL/sustrato entre en conducción directa ni genere corrientes de fuga apreciables. Al superar el campo eléctrico crítico en el óxido del inyector, los electrones atraviesan la barrera por efecto túnel de Fowler-Nordheim y quedan almacenados en el FG.
 
 El transistor inyector ocupa la menor área superficial posible que permite el proceso. Esto minimiza su acople capacitivo parásito ($C_{inj}$) con el FG (manteniéndolo aislado) y maximiza el cociente geométrico $A_{FG}/A_{iny}$ del que depende la sensibilidad.
 
-En el sector izquierdo de la Figura ??? está el transistor lector, que tiene terminales diferenciados de Drain y Source. Una vez fijada la carga en el FG, se polariza el lector en saturación con una tensión $V_{DS}$ constante y se mide la corriente $I_D$, que crece en magnitud cuanto mayor es la carga negativa almacenada. La relación entre esa corriente y el potencial equivalente $V_{FG}$ se obtiene a partir de los transistores estándar de referencia incluidos en el mismo \textit{die} (Sección \ref{sec:std}).
+%NUEVO
+En el PFGIP2 el esquema es distinto, porque no hay un transistor inyector sino una placa de poly2 sobre el FG (Figura \ref{fig:corte_pfgip}). El pulso negativo se aplica directamente al poly2 y los electrones atraviesan el óxido de interpoly. Como ese óxido es más del doble de grueso que el de compuerta, hace falta más tensión para alcanzar el mismo campo, pero a cambio no hay junturas involucradas y el sustrato no necesita quedar flotante.
+% TODO confirmar con el usuario: amplitud de pulso usada en PFGIP2 frente a los PFGIW.
+
+En el sector izquierdo de la Figura \ref{fig:corte_pfgiw} está el transistor lector, que tiene terminales diferenciados de Drain y Source. Una vez fijada la carga en el FG, se polariza el lector en saturación con una tensión $V_{DS}$ constante y se mide la corriente $I_D$, que crece en magnitud cuanto mayor es la carga negativa almacenada. La relación entre esa corriente y el potencial equivalente $V_{FG}$ se obtiene a partir de los transistores estándar de referencia incluidos en el mismo \textit{die} (Sección \ref{sec:std}).
 
 \section{Dimensiones y geometrías de los sensores analizados}
 En el diseño del layout se dimensionaron los dispositivos con distintas relaciones $W/L$. Esto permite analizar cómo cambian las prestaciones y evaluar el compromiso entre sensibilidad sin normalizar, resolución en dosis, ruido eléctrico y coeficiente térmico. Las dimensiones de los dispositivos estudiados se resumen en el Cuadro \ref{tab:dimensiones}.
@@ -161,7 +292,7 @@ En el diseño del layout se dimensionaron los dispositivos con distintas relacio
 \resizebox{\textwidth}{!}{
     \begin{tabular}{cccccc}
     \toprule
-    Característica & Símbolo & PFGIW1 & PFGIW2 & PFGIW XFAB-like & PFGIP2 \\
+    Característica & Símbolo & PFGIW1 & PFGIW2 & PFGIW3 & PFGIP2 \\
     \midrule
     Ancho de finger [$\mu$m] & W & 20 & 10 & 100 & 20 \\
     Largo del finger [$\mu$m] & L & 10 & 10 & 25 & 20 \\
@@ -171,7 +302,7 @@ En el diseño del layout se dimensionaron los dispositivos con distintas relacio
     \bottomrule
     \end{tabular}%
 }
-\caption{Dimensiones de los FGMOSFET estudiados}
+\caption{Dimensiones de los FGMOSFET estudiados. El PFGIW3 figura en el \textit{die} como ``PFGIW XFAB-like''.}
 \label{tab:dimensiones}
 \end{table}
 
@@ -179,4 +310,7 @@ Del Cuadro \ref{tab:dimensiones} se deduce que, a igual nivel de carga o tensió
 
 \section{Transistores estándar de referencia (STD1 y STD2)}
 \label{sec:std}
-Además de los FGMOSFET, el \textit{die} incluye dos transistores estándar de referencia, STD1 y STD2, fabricados en el mismo proceso y con idénticas dimensiones que los lectores de PFGIW1 y PFGIW2, respectivamente. Al no tener la compuerta aislada, su Gate es accesible desde el exterior. Midiendo sus curvas de transferencia se obtiene la relación empírica entre $V_G$ e $I_D$, lo que permite estimar la tensión equivalente $V_{FG}$ de los FGMOSFET a partir de la corriente medida.
+Además de los FGMOSFET, el \textit{die} incluye dos transistores estándar de referencia, STD1 y STD2, fabricados en el mismo proceso con $W/L = 1$ (STD1) y $W/L = 4$ (STD2). STD1 sirve de referencia para PFGIW2 y PFGIP2, y STD2 para PFGIW1. %NUEVO (corrección: el orden estaba invertido) Al no tener la compuerta aislada, su Gate es accesible desde el exterior. Midiendo sus curvas de transferencia se obtiene la relación empírica entre $V_G$ e $I_D$, lo que permite estimar la tensión equivalente $V_{FG}$ de los FGMOSFET a partir de la corriente medida.
+
+%NUEVO
+El PFGIW3 no tiene un transistor de referencia con su geometría. Para él se usó la curva del STD1 escalada por su $W/L$ efectivo de 56, suponiendo que la corriente crece linealmente con $W/L$. Esa suposición ignora efectos de borde y la resistencia serie de un transistor tan ancho, así que las tensiones equivalentes del PFGIW3 deben leerse como una estimación.

@@ -10,26 +10,99 @@ Las caracterizaciones eléctricas se realizaron en el Laboratorio de Física de 
 \end{itemize}
 
 \section{Protocolo de inyección y control de carga en la compuerta flotante}
+\label{sec:pulsos}
 Para fijar la carga almacenada en los FGMOSFET se usaron scripts de Python ya desarrollados en el laboratorio. Estos scripts aplican secuencias de pulsos al inyector y miden la corriente del lector tras cada pulso, ajustando la tensión equivalente $V_{FG}$ hasta alcanzar el punto de corriente deseado.
+
+%NUEVO: descripción del algoritmo de inyección por pulsos
+El problema de fondo es que no podemos medir la carga del FG directamente: lo único que vemos es la corriente del lector. Además, como vimos en la Sección \ref{sec:fn}, la inyección se frena sola a medida que el FG se carga, de modo que un mismo pulso inyecta cada vez menos electrones. Por eso no alcanza con aplicar ``un pulso de cierta amplitud'' y esperar llegar a una corriente dada. Lo que se hace es un lazo de control: pulsar, medir, decidir.
+
+El script controla tres instrumentos por GPIB. El generador HP8112A produce los pulsos, un electrómetro Keithley 617 actúa como fuente de tensión y como amperímetro, y el escáner Keithley 705 conmuta las conexiones entre una configuración de inyección y una de medición. En la configuración de inyección, el Drain y el Source del lector quedan conectados entre sí y llevados a la tensión de pulso. En la de medición, el electrómetro polariza el lector con la $V_{DS}$ elegida y lee la corriente $I_D$.
+
+El ciclo, esquematizado en la Figura \ref{fig:flujo_pulsos}, es el siguiente. Se mide $I_D$ una vez por segundo. Cada cuatro segundos se envía una ráfaga de pulsos de ancho fijo y, si la corriente todavía no alcanzó el objetivo, la amplitud del pulso siguiente se incrementa en $0,1$\,V. El proceso se detiene automáticamente cuando $I_D$ entra en una banda de $\pm10$\,\% alrededor de la corriente objetivo, o si supera $1$\,mA como protección.
+% TODO: ancho de pulso, amplitud inicial, cantidad de pulsos por ráfaga usados en cada dispositivo
+% TODO confirmar con el usuario: el límite de 1 mA del script de condición de corte; PFGIW1 y PFGIW3 se cargaron por encima (1,5 y 2 mA), ¿se usó otra versión del script?
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+    caja/.style={draw, rounded corners, align=center, minimum width=3.6cm, minimum height=0.8cm},
+    decision/.style={draw, align=center, inner sep=4pt, minimum width=3.6cm},
+    flecha/.style={-{Latex}}]
+    \node[caja] (ini) at (0,0) {Configurar $V_{DS}$, $I_{obj}$,\\ancho y amplitud inicial};
+    \node[caja] (med) at (0,-1.6) {Escáner en modo medición\\medir $I_D$};
+    \node[decision] (ok) at (0,-3.6) {$|I_D - I_{obj}| < 0,1\,I_{obj}$\\o $I_D > 1$\,mA?};
+    \node[caja] (pul) at (0,-5.8) {Escáner en modo inyección\\enviar ráfaga de pulsos};
+    \node[caja] (amp) at (5.2,-5.8) {Aumentar amplitud\\en $0,1$\,V};
+    \node[caja] (fin) at (5.2,-3.6) {Fin};
+    \draw[flecha] (ini) -- (med);
+    \draw[flecha] (med) -- (ok);
+    \draw[flecha] (ok) -- node[above] {sí} (fin);
+    \draw[flecha] (ok) -- node[right] {no} (pul);
+    \draw[flecha] (pul) -- (amp);
+    \draw[flecha] (amp.east) -- ++(0.6,0) |- (med.east);
+\end{tikzpicture}
+\caption{Diagrama de flujo simplificado del script de inyección por pulsos con condición de corte.}
+\label{fig:flujo_pulsos}
+\end{figure}
+
+La subida progresiva de amplitud tiene una razón física. Si se arrancara directamente con un pulso grande, la primera ráfaga inyectaría mucha carga de golpe y sería fácil pasarse del objetivo; y una vez que hay electrones de más en el FG, sacarlos requiere pulsos de signo contrario, con el desgaste de óxido que implica. Arrancando bajo y subiendo de a poco, la corriente se acerca al objetivo desde abajo.
+% TODO: insertar curva de inyección (I_D vs número de pulsos) mostrando la saturación
+%FIN NUEVO
 
 \section{Banco de ensayos bajo radiación}
 \subsection{Fuente beta de $^{90}$Sr y calibración de la tasa de dosis}
-Los ensayos de irradiación se realizaron con el cañón del LFDM, que cuenta con una fuente beta de estroncio-90 ($^{90}$Sr). Según calibraciones previas del sistema, la tasa de dosis en la posición estándar de las muestras (posición 3 en la Figura ???) es de aproximadamente $0,18\,\text{Gy/min}$.
+\label{subsec:canon}
+Los ensayos de irradiación se realizaron con el cañón del LFDM, que cuenta con una fuente beta de estroncio-90 ($^{90}$Sr).
+
+%NUEVO: descripción del cañón, posiciones y calibración
+La fuente está alojada en una semiesfera dentro de un recipiente de acrílico, unida por detrás a una semiesfera de plomo. Para exponer o no la muestra se gira la fuente, de modo que hacia la muestra quede mirando la cara activa o la cara de plomo. El blindaje está pensado en dos capas, cada una para un tipo de radiación. Primero hay $12$\,mm de acrílico, que frenan los electrones beta: al ser un material de número atómico bajo, los electrones se detienen sin generar demasiada radiación de frenado. Pero ``demasiada'' no es ``nada'', y los electrones que se frenan en el acrílico emiten rayos X; para esos están los $40$\,mm de plomo de la segunda capa \cite{tesis-lunimo,tesis-genovese}. El cañón tiene una tapa de plomo que se retira para colocar la muestra y una canaleta para pasar los cables.
+
+La muestra puede ubicarse en cuatro posiciones a distintas distancias de la fuente; en este trabajo se usó siempre la posición 3 (Figura \ref{fig:canon}). La tasa de dosis cae con la distancia, así que cada posición tiene su propia tasa, y lo importante para que las irradiaciones sean comparables es no cambiar de posición.
+% TODO: distancias de cada posición a la fuente
+
+% TODO: foto del cañón con las 4 posiciones, marcando la posición 3
+% \begin{figure}[H] \centering \includegraphics[width=0.7\linewidth]{canon.png}
+% \caption{Cañón de $^{90}$Sr del LFDM. Se indica la posición 3, usada en este trabajo.} \label{fig:canon} \end{figure}
+
+El $^{90}$Sr tiene una vida media de $29,1$ años. En los meses que duró este trabajo la actividad de la fuente cayó bastante menos del 1\,\%, así que la tasa de dosis puede tomarse constante mientras no cambie la posición.
+
+Queda el problema de saber cuánto vale esa tasa. No se puede medir con los propios dispositivos sin una referencia: lo que miden es $\Delta I_D$, y para pasar a dosis hay que conocer la sensibilidad, que es justamente lo que queremos obtener. En el laboratorio esto se resolvió en trabajos anteriores con una fuente gamma calibrada del Hospital María Curie \cite{tesis-genovese}. Allí se irradiaron dispositivos conocidos y se midió su sensibilidad en tres niveles de carga ($2,985\,\mu$A/Gy a $98,48\,\mu$A; $4,887\,\mu$A/Gy a $186,6\,\mu$A; y $6,202\,\mu$A/Gy a $276,7\,\mu$A). Esa curva queda como patrón: si el mismo tipo de dispositivo se irradia en el cañón, la tasa de dosis del cañón es la que hace coincidir la sensibilidad medida con la del patrón. Con este método, en \cite{tesis-genovese} se obtuvieron entre $1,13$ y $1,16$\,Gy/min en ocho irradiaciones, y \cite{tesis-lunimo} reporta $1,14\pm0,18$\,Gy/min. La dispersión se atribuyó a pequeños cambios de posición de la muestra al sacarla y volverla a colocar para reinyectar.
+
+En este trabajo se aplicó la misma idea: se escaló el eje de dosis de las curvas de sensibilidad medidas hasta superponerlas con la curva de referencia obtenida con la fuente calibrada. Así se obtuvo una tasa de dosis de $0,18$\,Gy/min para la posición 3, que es el valor usado en todo el Capítulo \ref{cap:resultados}.
+% TODO IMPORTANTE confirmar con el tutor: 0,18 Gy/min (este trabajo, posición 3) vs 1,14 Gy/min (Nimo y Genovese). Si fuera 1,14, todas las dosis se multiplican y todas las sensibilidades se dividen por 6,3.
+% TODO: posición usada por Nimo y Genovese (si fue otra, la diferencia de tasa estaría explicada por la distancia).
+%FIN NUEVO
 
 \subsection{Adquisición de la descarga temporal y sensibilidad}
 Primero se relevaron las curvas de transferencia de los dispositivos estándar (STD) para fijar las corrientes máximas correspondientes al estado de carga pleno: $1,5$\,mA para el PFGIW1, $375\,\mu$A para los PFGIW2 y PFGIP2, y $2$\,mA para el PFGIW3.
 
-En una primera tanda exploratoria se cargaron tres dispositivos (PFGIW1, PFGIW2 y PFGIW3) a una corriente inicial cercana a $2$\,mA y luego se llevaron al cañón para irradiarlos en pasos sucesivos. Esta tanda sirvió para comprobar el funcionamiento del banco de medición, familiarizarse con los scripts de inyección y verificar la caída esperada de la corriente $I_D$ con la dosis acumulada (Figura ???).
+En una primera tanda exploratoria se cargaron tres dispositivos (PFGIW1, PFGIW2 y PFGIW3) y luego se llevaron al cañón para irradiarlos en pasos sucesivos. Las corrientes iniciales, medidas a $V_{DS} = -4,5$\,V, fueron de $264\,\mu$A, $236\,\mu$A y $566\,\mu$A respectivamente. Esta tanda sirvió para comprobar el funcionamiento del banco de medición, familiarizarse con los scripts de inyección y verificar la caída esperada de la corriente $I_D$ con la dosis acumulada (Figura \ref{fig:evo_abs_tanda1}).
 
-A partir de estas curvas de descarga se calculó la sensibilidad en función del nivel de carga residual. Si se calcula directamente como el cociente de diferencias entre pasos sucesivos ($\Delta I_D / \Delta D$), el ruido de medición introduce saltos grandes y ruidosos en la curva. Para suavizarla se probaron dos métodos, un promedio por ventanas móviles y la derivada analítica de un ajuste polinómico sobre los datos originales. Ambos resultados se comparan en la Figura ???, donde también se observa que la sensibilidad tiende a saturar por encima de los $250\,\mu$A.
+%NUEVO
+En ambas tandas, cada paso consistió en sacar la muestra de la probe station, llevarla al cañón, irradiarla durante un tiempo fijo, volver a medir la curva de salida y repetir. Los primeros nueve pasos fueron de $10$\,min ($1,8$\,Gy cada uno); a medida que el dispositivo se descargaba y la sensibilidad caía, se alargaron a $15$, $20$, $25$, $30$ y $35$\,min, para que el cambio de corriente por paso siguiera siendo claramente mayor que el ruido. La tanda 1 acumuló $52$\,Gy en $22$ pasos y la tanda 2, unos $90$\,Gy en $30$ a $33$ pasos según el dispositivo.
+%FIN NUEVO
 
-En una segunda campaña, para comparar los dispositivos en condiciones equivalentes, se los inicializó al mismo nivel de tensión equivalente fijado a partir de los transistores estándar: $1,5$\,mA para el PFGIW1, $375\,\mu$A para los PFGIW2 y PFGIP2, y $2$\,mA para el PFGIW3. Durante estas irradiaciones se aplicaron intervalos de exposición crecientes para asegurar que el corrimiento de corriente en cada paso superara claramente el piso de ruido. Los resultados se muestran en la Figura ???.
+A partir de estas curvas de descarga se calculó la sensibilidad en función del nivel de carga residual. Si se calcula directamente como el cociente de diferencias entre pasos sucesivos ($\Delta I_D / \Delta D$), el ruido de medición introduce saltos grandes y ruidosos en la curva. Para suavizarla se probaron dos métodos, un promedio por ventanas móviles y la derivada analítica de un ajuste polinómico sobre los datos originales. Ambos resultados se comparan en la Figura \ref{fig:sens_abs_1}, donde también se observa que la sensibilidad tiende a saturar por encima de los $250\,\mu$A.
+
+En una segunda campaña, para comparar los dispositivos en condiciones equivalentes, se los inicializó al mismo nivel de tensión equivalente fijado a partir de los transistores estándar: $1,5$\,mA para el PFGIW1, $375\,\mu$A para los PFGIW2 y PFGIP2, y $2$\,mA para el PFGIW3. Durante estas irradiaciones se aplicaron intervalos de exposición crecientes para asegurar que el corrimiento de corriente en cada paso superara claramente el piso de ruido. Los resultados se muestran en la Figura \ref{fig:evo_abs_tanda2}.
 
 \section{Banco de medición de ruido eléctrico}
+\label{sec:banco_ruido}
 El ruido en la corriente de Drain fija la resolución mínima detectable del sensor. Como la dosis se estima a partir de la diferencia de corriente entre dos mediciones, las fluctuaciones intrínsecas del dispositivo y del instrumental pueden enmascarar dosis bajas o simular un corrimiento inexistente. Para caracterizarlo, se fijaron cinco corrientes nominales de operación ($100\,\mu$A, $150\,\mu$A, $200\,\mu$A, $250\,\mu$A y $350\,\mu$A) y se registraron series temporales continuas de $7200$\,s ($2$\,horas).
+
+%NUEVO
+Las corrientes nominales están normalizadas por el $W/L$ del lector: en el PFGIW1, cuyo $W/L$ es 4, el nivel ``$100\,\mu$A'' corresponde a una corriente real de unos $400\,\mu$A. Así, cada nivel representa aproximadamente la misma $V_{FG}$ en los tres dispositivos y las comparaciones son a igual estado de carga. El lector se polarizó con $V_{DS} = -4,5$\,V y se tomó una muestra cada $4$\,s, unas $1800$ por serie. Esa cadencia limita el análisis espectral a frecuencias por debajo de $0,125$\,Hz, que es justamente la zona que importa en un dosímetro, donde las lecturas se separan en minutos u horas.
+% TODO: tiempo de integración / filtro del Keithley 617, ubicación del NTC respecto del die
+El PFGIW3 no se incluyó en los ensayos de ruido ni en los térmicos.
+% TODO confirmar con el usuario por qué (¿corriente demasiado alta para el rango del 617?)
+%FIN NUEVO
 
 \subsection{Calibración de temperatura y sustracción de la deriva térmica}
 En paralelo con la corriente $I_D$, se midió la resistencia de un termistor NTC calibrado mediante la ecuación de Steinhart-Hart. Como las variaciones de temperatura ambiente en el laboratorio introducen una deriva lenta en la corriente que distorsiona el ruido de baja frecuencia, se calculó la correlación lineal entre $I_D$ y la temperatura externa y se restó esa componente térmica de la serie temporal antes de analizarla.
+
+%NUEVO
+En detalle: la temperatura medida por el NTC se suaviza primero con un ajuste polinómico de grado 9 en función del tiempo, para no trasladar a la corriente el ruido propio del termistor. Después se ajusta una recta $I_D = a\,T + b$ con todos los puntos de la serie, y a la corriente se le resta $a\,T(t) + b$. Queda un único coeficiente $a$ por serie, que hace las veces de coeficiente térmico ``efectivo'' durante esas dos horas.
+%FIN NUEVO
 
 \subsection{Cálculo del ruido referido a la entrada}
 Sobre las series temporales ya corregidas por temperatura se calculó el valor eficaz del ruido ($\sigma_I$). Dividiendo $\sigma_I$ por la sensibilidad $S_I$ obtenida previamente, se obtuvo el error equivalente en dosis debido al ruido eléctrico.
@@ -38,7 +111,12 @@ Sobre las series temporales ya corregidas por temperatura se calculó el valor e
 La caracterización térmica busca identificar el punto de Coeficiente Térmico Nulo (ZTC), donde se cancelan los efectos opuestos de la temperatura sobre la movilidad de portadores y sobre la tensión umbral, manteniendo estable la corriente $I_D$. Además, se midió el coeficiente térmico en las mismas corrientes nominales de los ensayos de ruido para evaluar el compromiso entre sensibilidad, ruido y deriva térmica según el nivel de carga.
 
 \subsection{Barrido de temperatura entre 30 °C y 130 °C}
-Las mediciones térmicas se realizaron con el \textit{chuck} térmico del NanoLab de la UTN. Manteniendo fijos los niveles de carga usados en los ensayos de ruido, se barrieron temperaturas entre $30$\,°C y $130$\,°C y se registraron las curvas de salida de los FGMOSFET una vez estabilizada cada temperatura.
+Las mediciones térmicas se realizaron con el \textit{chuck} térmico del NanoLab de la UTN. Manteniendo fijos los niveles de carga usados en los ensayos de ruido, se barrieron temperaturas entre $30$\,°C y $130$\,°C, en pasos de $20$\,°C o de $10$\,°C según la serie, y se registraron las curvas de salida de los FGMOSFET una vez estabilizada cada temperatura.
 
 \subsection{Extracción del coeficiente ($\alpha_I$) y validación física}
 De las curvas medidas a $V_{DS} = -4,5$\,V se extrajo el coeficiente de temperatura $\alpha_I = \partial I_D / \partial T$ para cada nivel de carga y se determinó por cruce por cero la corriente $I_{ZTC}$.
+
+%NUEVO
+Para cada nivel de carga se tomó la corriente a $V_{DS} = -4,5$\,V de cada curva de salida y se ajustó una recta de $I_D$ contra $T$; su pendiente es $\alpha_I$. Con los cinco valores de $\alpha_I$ se ajustó a su vez una recta en función de la corriente, y la $I_{ZTC}$ se obtuvo como su cruce por cero. En los transistores estándar, cuyo Gate es accesible, se midieron en cambio curvas de transferencia a $30$, $50$, $70$, $90$, $110$ y $130$\,°C, y $\alpha_I$ se calculó punto a punto para cada $V_{GS}$.
+% TODO: tiempo de espera en cada temperatura
+%FIN NUEVO
