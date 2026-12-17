@@ -1,0 +1,219 @@
+\chapter{Resultados experimentales y discusión}
+A lo largo de este capítulo se explicará cronológicamente el trabajo realizado en cuanto a mediciones en el LFDM. Además, al final de cada sección se encontrará un desarrollo sobre el aporte de los resultados a los objetivos de la Tesis.
+
+\section{Evolución temporal}
+\label{sec:evo}
+El primer resultado de este trabajo surge de un primer acercamiento a la caracterización de la sensibilidad a radiación en transistores FGMOSFET.
+
+Como se explicó en la sección \ref{sec:fn}, se cargaron los dispositivos $PFGIW1$, $PFGIW2$ y $PFGIW3$ mediante pulsos como se explico en la sección \ref{sec:pulsos} hasta medir una corriente de 2\,mA; y, se midió una curva de salida como referencia en los 3 dispositivos. Luego, usando el cañón de radiación Beta del LFDM, se sometieron los dispositivos a radiación ionizante durante 5 min, luego de los cuales se repitió la medición de la curva de salida. Esta metodología de medir curva de salida $\rightarrow$ irradiar $\rightarrow$ medir curva de salida... se repitió varias veces. Finalmente, tomando las curvas de salida de los dispositivos entre irradiaciones, y, fijando una tensión de interpolación de $V_{DS} = -4.5\,V$ se obtuvo un nivel de corriente representativo al que se graficó en función de la dosis como se ve en la Figura \ref{fig:evo_abs_tanda1}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Id_vs_dosis_1.png}
+    \caption{Evolución en corriente de tanda 1 frente a dosis.}
+    \label{fig:evo_abs_tanda1}
+\end{figure}
+
+Si bien lo que se mide en los dispositivos FGMOSFET es la corriente de Drain $I_D$, lo que realmente nos interesa es el comportamiento con la dosis de la tensión del Floating Gate $V_{FG}$. En cualquier otro transistor, podríamos obtener la tensión $V_{FG}$ a partir de la corriente medida $I_D$ y la curva de transferencia del dispositivo lector. Sin embargo, dado que el Floating Gate está aislado, no podemos hacer contacto eléctrico para realizar dicho experimento. Lo que si podemos hacer sin embargo, es usar la curva de transferencia estándar con las mismas dimensiones (mismo $W/L$) que el transistor lector de nuestro dispositivo. En la Figura \ref{fig:trans_STD1} podemos ver la curva de transferencia del transistor estándar $STD1$, con un factor geométrico de $W/L = 1$, este será la referencia que usaremos para los dispositivos $PFGIW2$ y $PFGIP2$. Y ,de manera análoga, en la Figura \ref{fig:trans_STD2} podemos ver la curva de transferencia del transistor estándar $STD2$, con un factor geométrico de $W/L = 4$ ,este será la referencia que usaremos para el dispositivo $PFGIW1$. Nótese que el dispositivo $PFGIW3$ no tiene una referencia asociada, en este caso lo que se hizo fue estimar una curva de transferencia multiplicando la curva del $STD2$ por el $W/L$ del $PFGIW3$, o sea, $W/L = 56$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Id_vs_vgs_STD1.png}
+    \caption{Curva de transferencia de la referencia STD1.}
+    \label{fig:trans_STD1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Id_vs_vgs_STD2.png}
+    \caption{Curva de transferencia de la referencia STD2.}
+    \label{fig:trans_STD2}
+\end{figure}
+
+Teniendo disponibles las referencia de nuestros dispositivos, se puede hacer una estimación de la tensión equivalente $V_{FG}$ a la corriente $I_D$ de la Figura \ref{fig:evo_abs_tanda1}. Este resultado se puede observar en la Figura \ref{fig:evo_norm_tanda1}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Vfg_vs_dosis_1.png}
+    \caption{Evolución en tensión equivalente de tanda 1 frente a dosis.}
+    \label{fig:evo_norm_tanda1}
+\end{figure}
+
+Luego de medir lo que llamamos como tanda 1, se reconoció el error de cargar todos los dispositivos a la misma corriente, ya que, como la radiación afecta la tensión $V_{FG}$, y todos los dispositivos tienen distintos $W/L$, al fijar la misma corriente, fijamos distintos niveles de tensión, lo que no es deseable para comparar la evolución frente a dosis.
+
+Por ello, se decidió repetir el experimento pero cargando los dispositivos con corrientes de Fowler-Nordheim (\ref{sec:fn}) hasta que se llegó a los niveles de corrientes deseados. Estos niveles de corrientes se determinaron usando las Figuras \ref{fig:trans_STD1} y \ref{fig:trans_STD2}, para una tensión $V_{FG}$ de aproximadamente 8\,V. Una vez se cargaron los dispositivos, se repitió el experimento de medir curva de salida $\rightarrow$ irradiar $\rightarrow$ medir curva de salida ...., pero esta vez agregando también al $PFGIP2$ para comparar resultados previos del laboratorio \cite{tesis-lunimo} Y, luego de interpolar las curvas de salida para una tensión $V_{DS} = -4.5\,V$ se llegó a las curvas de descarga de la Figura \ref{fig:evo_norm_tanda2}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Id_vs_dosis_2.png}
+    \caption{Evolución en corriente de tanda 2 frente a dosis.}
+    \label{fig:evo_abs_tanda2}
+\end{figure}
+
+Luego, de manera análoga a la tanda 1, se normalizó la curva usando las curvas de transferencia de los dispositivos estándar $STD1$ y $STD2$. El resultado puede observarse en la Figura \ref{fig:evo_norm_tanda2}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Vfg_vs_dosis_2.png}
+    \caption{Evolución en tensión equivalente de tanda 2 frente a dosis.}
+    \label{fig:evo_norm_tanda2}
+\end{figure}
+
+\section{Sensibilidad a radiación}
+\label{sec:sens}
+Si bien es interesante ver que la teoría que se detalló al inicio de este trabajo puede ser evidenciada por las mediciones de la sección \ref{sec:evo}. La principal figura de mérito de esta Tesis es el estudio de la sensibilidad a radiación de los dispositivos FGMOSFET.
+
+Para el cálculo de la sensibilidad, se utilizaron dos metodologías distintas. Primero recordemos la definición teórica de la sensibilidad a radiación. Por un lado tenemos la sensibilidad a radiación en la corriente, es decir, como cambia la corriente $I_D$ de un dispositivo al exponerlo a radiación ionizante, esta magnitud es importante porque es la que va a ser medida en la práctica:
+
+$S_I = \frac{\partial\,I_D}{\partial\,D}$
+
+Por supuesto que no podemos calcular una derivada analíticamente con mediciones, por lo que un primer acercamiento puede ser estimarla por diferencias finitas. Por ejemplo, si tenemos dos mediciones de corriente, una antes, que llamaremos $I_{D1}$ y otra después de una exposición a una dosis D, a la que llamaremos $I_{D2}$. Entonces, podemos estimar la sensibilidad como:
+
+$S_I\approx\frac{|I_{D2} - I_{D1}|}{D}$
+
+El problema con esta metodología es que, dado que la medición es por naturaleza ruidosa, al dividir la diferencia entre corrientes sucesivas por un valor menor a 1 (como lo es la dosis recibida típicamente), estaremos aumentando la magnitud del ruido.
+
+Esta desventaja nos llevó a decidir por otra metodología, una de las elegidas fue calcular la sensibilidad por diferencias finitas pero por ventanas. Por ejemplo, si tenemos 4 mediciones de corrientes sucesivas, que llamaremos $I_{D1}$, $I_{D2}$, $I_{D3}$ y $I_{D4}$ respectivamente. Para este caso específico, se calcularía la sensibilidad por diferencias finitas entre $I_{D2}$ y $I_{D3}$; y, luego, lo análogo para $I_{D1}$ y $I_{D4}$. Finalmente, todas las sensibilidad "parciales", se promedian, esto reduce el ruido que introduce el método por diferencias finitas.
+
+Si bien este método logró reducir las discontinuidades en los gráficos de sensibilidad, se usó otro método en paralelo para estimar la sensibilidad a la radiación de los FGMOSFET a partir de las curvas de evolución temporal de la sección \ref{sec:evo}.
+
+Si se revisan los gráficos de la sección \ref{sec:evo}, se puede observar que además de los puntos que representan las mediciones de corriente, hay curvas con traza continua superpuestas a las mismas. Estas curvas representan una interpolación polinómica de los valores medidos. Específicamente para este caso se uso un polinomio de grado 4 ya que se encontró que era el que mejor se adaptaba a la tendencia de los datos. Teniendo los coeficientes de este polinomio, es trivial encontrar la derivada analítica del mismo. A partir de esa derivada se obtuvo una suerte de sensibilidad alternativa que es lo que puede verse en la Figura \ref{fig:sens_abs_1}, en la cual vemos superpuestos ambos cálculos de sensibilidad a la radiación en corriente para la tanda 1
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{sens_abs_1.png}
+    \caption{Sensibilidad sin normalizar de la tanda 1.}
+    \label{fig:sens_abs_1}
+\end{figure}
+
+Análogamente, se puede hacer el mismo recorrido para llegar a lo que se ve en la Figura \ref{fig:sens_abs_2}, donde vemos superpuestos ambos métodos de cálculo de la sensibilidad a radiación en corriente para la tanda 2
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{sens_abs_2.png}
+    \caption{Sensibilidad sin normalizar de la tanda 2.}
+    \label{fig:sens_abs_2}
+\end{figure}
+
+Análogamente a la sección \ref{sec:evo}, es de interés ver el cambio de la tensión equivalente $V_{FG}$ con la dosis. En este caso nos interesa ver la sensibilidad a radiación de la tensión $V_{FG}$. Para la tanda 1 podemos ver el resultado en la Figura \ref{fig:sens_norm_1}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{sens_norm_1.png}
+    \caption{Sensibilidad normalizada de la tanda 1.}
+    \label{fig:sens_norm_1}
+\end{figure}
+
+Finalmente, podemos ver la sensibilidad normalizada, es decir, sensibilidad de la tensión $V_{FG}$ para la tanda 2 en la Figura \ref{fig:sens_norm_2}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{sens_norm_2.png}
+    \caption{Sensibilidad normalizada de la tanda 2.}
+    \label{fig:sens_norm_2}
+\end{figure}
+
+\section{Análisis térmico}
+
+Ya que los dispositivos estudiados en este trabajo no son solo caracterizados por su sensibilidad, sino que, se busca analizar su eventual comportamiento en una aplicación específica. En esta sección veremos el caso puntual de como afecta la temperatura a nuestros dispositivos.
+
+Pero, para empezar, hagamos un breve repaso de como afecta la temperatura a un transistor MOSFET, si recordamos, la expresión que sigue la corriente de Drain $I_D$ en el régimen de saturación es:
+\begin{equation}
+I_D = \frac{1}{2}\,\mu\,C_{ox}'\,\left(V_{GS} - V_T\right)^2
+\label{eq:id}
+\end{equation}
+Y, si pensamos como afecta la temperatura a \eqref{eq:id} podemos empezar por la movilidad de portadores $\mu$. Este parámetro de alguna manera representa la facilidad con la que los portadores pueden moverse a través del medio semiconductor. Sabemos que la temperatura de un material es una magnitud altamente relacionada con la energía cinética promedio de las partículas que lo conforman. Es decir, un material con alta temperatura tiende a tener partículas más excitadas, con mayor energía y viceversa. Al tener más energía y más "movimiento" las partículas que forman el cristal de silicio, aumenta la probabilidad de que las mismas interactúan con los portadores, justamente reduciendo la movilidad. La conclusión es que la movilidad se reduce con un aumento de temperatura.
+
+Avanzando con el próximo factor, $C_{ox}$, sabemos que la capacidad está estrictamente definida por las dimensiones geométricas de la estructura, las cuales, a excepción de una dilatación o contracción térmica que no tendremos en cuenta, no deberían cambiar, y por lo tanto, tomamos $C_{ox}$ como constante frente a la temperatura.
+
+Finalmente, el último factor a analizar es $V_T$, recordemos la definición de este parámetro.
+\begin{equation}
+V_T = V_{FB} + 2\phi_F + \frac{\sqrt{2q\varepsilon_{Si}N_A\,(2\phi_F)}}{C_{ox}}, \qquad \phi_F = \frac{kT}{q}\ln\frac{N_A}{n_i}
+\label{eq:vt}
+\end{equation}
+De \eqref{eq:vt} lo más importante es la dependencia directa de $V_T$ con $\phi_F$. Al analizar el comportamiento térmico de $\phi_F$ es razonable pensar que depende linealmente con la temperatura $T$. Sin embargo, debemos recordar que la concentración intrínseca de portadores $n_i$ depende fuertemente con la temperatura, $$n_i \propto T^{3/2}\,e^{-E_g/2kT}$$. Juntando todas las expresiones, la conclusión es que la tensión de umbral $V_T$ disminuye con un aumento de temperatura, lo mismo que la movilidad.
+
+Si bien ambas magnitudes disminuyen con un aumento de temperatura, es importante mencionar que la corriente de Drain del MOSFET disminuye con una disminución de la movilidad, pero \textbf{aumenta} con una disminución de $V_T$. Esto significa que ambos efectos son contrarios.
+
+En este momento introducimos el concepto de un coeficiente térmico, que en este trabajo definiremos como la razón con la que cambia la magnitud de corriente de Drain $I_D$ por cada grado que aumenta la temperatura del dispositivo. Lo definimos como:
+\begin{equation}
+\alpha_I = \frac{\partial\,I_D}{\partial\,T}
+\end{equation}
+
+Sabiendo el detalle del comportamiento cualitativo de $I_D$ con la temperatura $T$, podemos afirmar que, dependiendo la condición de corriente al momento de medir, el coeficiente térmico puede ser positivo o negativo. Es decir, puede ser que el aporte de la movilidad sea mayor que el aporte de $V_T$ y le ''gane'', o viceversa.
+
+Esta última apreciación nos lleva a la próxima figura de mérito, la corriente de coeficiente térmico nulo $I_{ZTC}$. Es decir, un nivel de corriente en el que el dispositivo es relativamente estable con respecto a variaciones de temperatura.
+
+A la hora de caracterizar los dispositivos frente a la temperatura, la metodología fue llevarlos a un nivel de carga específico mediante inyección por corriente de Fowler-Nordheim, habiendo definidos estos niveles como 100\,$\mu$A, 150\,$\mu$A, 200\,$\mu$A, 250\,$\mu$A y 350\,$\mu$A a temperatura ambiente.
+Una vez se fijó el nivel de carga, se midió la curva de salida del dispositivo a distintas temperatura, con el cuidado de esperar suficiente tiempo para que la temperatura forzada en el ambiente efectivamente se replique en el DIE.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{alpha_vs_corr_p2.png}
+    \caption{Coeficiente térmico para distintos niveles de carga en PFGIP2}
+    \label{fig:alpha_vs_corr_p2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{alpha_vs_corr_w1.png}
+    \caption{Coeficiente térmico para distintos niveles de carga en PFGIW1}
+    \label{fig:alpha_vs_corr_w1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{alpha_vs_corr_w2.png}
+    \caption{Coeficiente térmico para distintos niveles de carga en PFGIW2}
+    \label{fig:alpha_vs_corr_w2}
+\end{figure}
+
+Luego, para tener como referencia, se calculó también el coeficiente térmico $\alpha_I$ en los transistores estándar $STD1$ y $STD2$. En este caso la metodología fue distinta al caso de los FGMOSFET. Lo que se hizo fue medir curvas de transferencia a distintas temperatura, y, para cada valor de tensión $V_{GS}$, se calculó el coeficiente térmico como la diferencia de corriente entre distintas curvas para la misma condición de tensión, los resultados pueden verse en ???
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{alpha_vs_vgs_STD1.png}
+    \caption{Coeficiente térmico para distintas tensiones en STD1}
+    \label{fig:alpha_vs_vgs_std1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{alpha_vs_vgs_STD2.png}
+    \caption{Coeficiente térmico para distintas tensiones en STD2}
+    \label{fig:alpha_vs_vgs_std2}
+\end{figure}
+
+Sin embargo, para poder comparar los gráficos, se buscó traducir el eje x de tensiones $V_{GS}$ en corrientes $I_D$ como en el caso de los FGMOSFET. Para ello, se usaron las curvas de transferencias obtenidas previamente, los resultados pueden verse en la Figura ??
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{alpha_vs_corr_STD1.png}
+    \caption{Coeficiente térmico para distintas corrientes en STD1}
+    \label{fig:alpha_vs_corr_std1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{alpha_vs_corr_STD2.png}
+    \caption{Coeficiente térmico para distintas corrientes en STD2}
+    \label{fig:alpha_vs_corr_std2}
+\end{figure}
+
+\section{Figuras de mérito}
+Finalmente, para cerrar el análisis de los sensores, se buscó sumar a las curvas de sensibilidad alguna forma de representar la comparación entre los distintos dispositivos en distintos niveles de carga.
+
+En un ambiente ruidoso, las fluctuaciones estocásticas afectan la medición de corriente de los dispositivos, y, ya que la forma de estimar la dosis recibida es indirectamente a través de la diferencia de corrientes medidas, un error en la corriente por ruido se traduce directamente en un error en dosis por ruido. Se calculó como $e_{\sigma} = \frac{\sigma_I}{S_I}$, la comparación puede verse en la Figura \ref{fig:error_ruido}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{error_ruido.png}
+    \caption{Error de dosis equivalente por ruido.}
+    \label{fig:error_ruido}
+\end{figure}
+Por otro lado, se planteó lo mismo para la temperatura. Teniendo el coeficiente térmico de los dispositivos para distintos niveles de carga, y, suponiendo una amplitud térmica de $\Delta\,T = 10\,^\circ$, calculamos el error en dosis equivalente por temperatura como $e_T = \frac{\alpha_I}{S_I}$, el resultado puede verse en la Figura \ref{fig:error_temperatura}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{error_temperatura.png}
+    \caption{Error de dosis equivalente por temperatura.}
+    \label{fig:error_temperatura}
+\end{figure}

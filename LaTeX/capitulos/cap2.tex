@@ -1,0 +1,182 @@
+\chapter{Dispositivos bajo estudio}
+\label{cap:dispositivos}
+
+\section{Descripción del proceso tecnológico y topología de los dispositivos}
+Los dosímetros estudiados son transistores FGMOSFET de canal P fabricados en un nodo tecnológico de 500\,nm. Cada sensor está formado por dos transistores acoplados a una misma compuerta flotante, uno dedicado a la lectura del estado del dispositivo (Lector) y otro diseñado para la inyección de carga (Inyector).
+
+\section{Modelo capacitivo del Floating Gate}
+\label{sec:modelo_cap}
+Al estar aislado, el potencial del FG no se fija desde el exterior, sino que queda determinado por la carga almacenada en él y los acoples capacitivos con los nodos vecinos. Este modelo permite calcular $V_{FG}$ a partir de la carga, determinar qué fracción de la tensión aplicada en el inyector cae sobre el óxido de inyección y obtener la sensibilidad a la radiación (Sección \ref{sec:sens_teorica}). Sigue el planteo de \cite{4}, adaptado al inyector de NWELL, cuya estructura física se describe en la Sección \ref{sec:estructura}.
+
+\begin{figure}[H]
+    \centering
+\begin{circuitikz}
+    % Nodo superior (Inyector) hacia el nodo FG a través de C_inj
+    \draw (0, 4) node[ocirc, label=above:Inyector] (inj) {}
+          to[C, l=$C_{inj}$] (0, 2) node[circ] (fg) {};
+    
+    % Etiqueta del nodo Floating Gate (FG) desplazada hacia arriba y la derecha
+    \node[above right=2pt] at (fg) {FG};
+
+    % Bifurcación desde FG hacia C_gox (izquierda) y C_fox (derecha)
+    \draw (fg) -- (-1.5, 2) to[C, l_=$C_{gox}$] (-1.5, 0) node[ground] {};
+    \draw (fg) -- (1.5, 2)  to[C, l=$C_{fox}$]  (1.5, 0)  node[ground] {};
+\end{circuitikz}
+\caption{Modelo capacitivo del dispositivo estudiado}
+    \label{sch:cap}
+\end{figure}
+
+El FG se acopla capacitivamente a tres regiones como se ve en la Figura \ref{sch:cap}:
+\begin{itemize}
+    \item \textbf{Inyector:} capacitancia $C_{inj} = \varepsilon_{ox} A_{iny}/t_{iny}$ a través del óxido del transistor inyector, de espesor $t_{iny}$.
+    \item \textbf{Óxido de campo:} capacitancia $C_{fox} = \varepsilon_{ox} A_{fox}/t_{fox}$ hacia el sustrato.
+    \item \textbf{Transistor lector:} capacitancia total de óxido de compuerta $C_{gox} = \varepsilon_{ox} A_{gox}/t_{gox}$ hacia el canal y los terminales (Drain y Source) del transistor lector.
+\end{itemize}
+
+Durante la inyección, el nodo inyector se polariza a $V_{inj}$ y los terminales del lector se mantienen a tierra ($V_S = V_D = 0$\,V). Por conservación de carga en el FG:
+\begin{equation}
+V_{FG} = \frac{C_{inj}\,V_{inj} + Q_{FG}}{C_{sum}}
+\label{eq:vfg}
+\end{equation}
+con $C_{sum} = C_{inj} + C_{fox} + C_{gox}$, donde $Q_{FG}$ es la carga neta almacenada en el FG ($Q_{FG} < 0$ cuando está cargado con electrones).
+
+Fuera de la etapa de inyección ($V_{inj} = 0\,\text{V}$) y para una polarización fija del lector, toda variación de $V_{FG}$ responde a cambios en la carga almacenada:
+\begin{equation}
+\frac{\partial V_{FG}}{\partial Q_{FG}} = \frac{1}{C_{sum}}
+\label{eq:dvfgdq}
+\end{equation}
+
+\subsection{Condición de inyección}
+La caída de tensión sobre el óxido entre el inyector y el FG es $V_{ox,iny} = V_{FG} - V_{inj}$. Reemplazando \eqref{eq:vfg}:
+\begin{equation}
+V_{ox,iny} = \frac{(C_{fox} + C_{gox})\,|V_{inj}| - |Q_{FG}|}{C_{sum}}
+\label{eq:voxiny}
+\end{equation}
+considerando $V_{inj} < 0$ y $Q_{FG} < 0$ para inyectar electrones. Con el FG inicialmente descargado ($Q_{FG} \approx 0$), la tensión en el óxido vale $|V_{inj}|\,(C_{fox} + C_{gox})/C_{sum}$, por lo que casi toda la tensión aplicada cae sobre el óxido de inyección si:
+\begin{equation}
+C_{fox} + C_{gox} \gg C_{inj}
+\end{equation}
+En ese caso el campo eléctrico es $E_{iny} \approx |V_{inj}|/t_{iny}$, y se establece la corriente de FN de la ecuación \eqref{eq:FN} al superar el umbral crítico.
+
+A medida que entran electrones, $|Q_{FG}|$ crece, $V_{FG}$ se vuelve más negativo (aumentando la corriente $I_D$ del PMOS lector) y $V_{ox,iny}$ cae. Por el apantallamiento descripto en la Sección \ref{sec:fn}, la corriente de FN disminuye y la inyección tiende a saturar, quedando el nivel de carga final fijado por la amplitud del pulso $V_{inj}$.
+
+\subsection{Acople del inyector y ausencia de Control Gate}
+Dividiendo las capacitancias del inyector y del óxido de campo se tiene:
+\begin{equation}
+\frac{C_{inj}}{C_{fox}} = \frac{A_{iny}}{A_{fox}}\,\frac{t_{fox}}{t_{iny}}
+\end{equation}
+Como casi todo el FG se apoya sobre óxido de campo, $A_{fox} \approx A_{FG}$, y la relación se reduce minimizando $A_{iny}$ respecto de $A_{FG}$. Un $C_{inj}$ chico logra dos cosas: asegura que casi toda la tensión aplicada caiga en el óxido de inyección y reduce $C_{sum}$, aumentando $\partial V_{FG}/\partial Q_{FG}$ y con ello la sensibilidad (Sección \ref{sec:sens_teorica}). Por eso el inyector se diseñó con el área mínima que permite el nodo tecnológico; el cociente $t_{fox}/t_{iny}$ también influye, pero lo fija el proceso.
+
+Un Control Gate sumaría su capacitancia $C_{cg}$ a $C_{sum}$, reduciendo $\partial V_{FG}/\partial Q_{FG} = 1/(C_{sum} + C_{cg})$ y degradando la sensibilidad. Por ese motivo se prescinde de él.
+
+\section{Modelo teórico de la sensibilidad a la radiación}
+\label{sec:sens_teorica}
+Se deduce una expresión para la sensibilidad $S_I$ (ecuación \eqref{eq:si}) para ver de qué parámetros depende y cómo varía con la carga del FG. Se asume una dosis $\Delta D$ chica, de modo que $g_m$ y $f_Y$ puedan tomarse constantes.
+
+\subsection{Carga colectada en el Floating Gate}
+En un óxido de área $A$ y espesor $t_{ox}$, la carga generada por una dosis $\Delta D$ que escapa a la recombinación inicial es:
+\begin{equation}
+\Delta Q_{rad} = q\,g_0\,A\,t_{ox}\,f_Y(E)\,\Delta D
+\label{eq:qrad}
+\end{equation}
+con $q = 1,6 \times 10^{-19}\,\text{C}$, y $g_0$ y $f_Y(E)$ definidos en la Sección \ref{sec:fundamentos}. En el óxido de campo $E = |V_{FG}|/t_{fox}$, de modo que $f_Y$ crece con la carga almacenada en el FG.
+
+Con el FG cargado negativamente, los huecos migran hacia él, pero una fracción $f_T$ queda atrapada en el óxido. La carga neta que llega al FG es:
+\begin{equation}
+\Delta Q_{FG} = (1 - f_T)\,\Delta Q_{rad}
+\label{eq:qfg}
+\end{equation}
+Sumando el aporte de los tres óxidos de la estructura (campo, Gate oxide e inyector), cada uno con su campo y su fracción atrapada:
+\begin{equation}
+\Delta Q_{FG} = q\,g_0 \sum_i (1 - f_{T,i})\,A_i\,t_{ox,i}\,f_{Y,i}(E_i)\,\Delta D
+\label{eq:qfgsum}
+\end{equation}
+
+\subsection{Respuesta en corriente}
+Dado que $\Delta V_{FG} = \Delta Q_{FG}/C_{sum}$, ese corrimiento modifica la corriente según la transconductancia del lector. En saturación, $I_D = k\,(V_{SG} - |V_T|)^2$ con $k = \mu\,C'_{gox}\,W/(2L)$, donde $\mu$ es la movilidad de huecos en el canal, $C'_{gox}$ es la capacitancia del Gate oxide por unidad de área y $W/L$ incluye la multiplicidad. Entonces:
+\begin{equation}
+g_m = \left|\frac{\partial I_D}{\partial V_{FG}}\right| = 2\sqrt{k\,I_D}
+\label{eq:gm}
+\end{equation}
+La sensibilidad queda:
+\begin{equation}
+S_I = g_m\,\frac{\partial V_{FG}}{\partial Q_{FG}}\,\frac{\partial Q_{FG}}{\partial D} = \frac{2\sqrt{k\,I_D}}{C_{sum}}\,q\,g_0 \sum_i (1 - f_{T,i})\,A_i\,t_{ox,i}\,f_{Y,i}(E_i)
+\label{eq:sgeneral}
+\end{equation}
+
+\subsection{Contribución del óxido de campo}
+El peso de cada óxido en la suma lo da su volumen $A\,t_{ox}$. Como el óxido de campo es mucho más grueso y ocupa casi todo el FG, mientras que el inyector es muy chico, domina el término del óxido de campo:
+\begin{equation}
+A_{fox}\,t_{fox} \gg A_{gox}\,t_{gox},\; A_{iny}\,t_{iny}
+\end{equation}
+% TODO: verificar esta relación con los valores de cada dispositivo
+y la ecuación \eqref{eq:sgeneral} se reduce a:
+\begin{equation}
+S_I \approx \frac{2\sqrt{k\,I_D}}{C_{sum}}\,q\,g_0\,A_{fox}\,t_{fox}\,f_Y(E_{fox})\,(1 - f_T)
+\end{equation}
+Escribiendo $C_{sum}$ en función de la geometría del óxido de campo:
+\begin{equation}
+C_{sum} = \varepsilon_{ox}\left(1 + \frac{C_{gox}}{C_{fox}} + \frac{C_{inj}}{C_{fox}}\right)\frac{A_{fox}}{t_{fox}} = \varepsilon_{ox}\,\frac{1}{\alpha}\,\frac{A_{fox}}{t_{fox}}
+\label{eq:csum}
+\end{equation}
+con $\alpha = \left(1 + C_{gox}/C_{fox} + C_{inj}/C_{fox}\right)^{-1}$, que cumple $0 < \alpha < 1$. Reemplazando:
+\begin{equation}
+S_I \approx 2\sqrt{k\,I_D}\;\alpha\,\frac{t_{fox}^2}{\varepsilon_{ox}}\,q\,g_0\,f_Y(E_{fox})\,(1 - f_T)
+\label{eq:sfox}
+\end{equation}
+De \eqref{eq:sfox} se desprende que $S_I$:
+\begin{itemize}
+    \item crece con $\sqrt{I_D}$, es decir, con la carga almacenada en el FG;
+    \item es proporcional a $t_{fox}^2$;
+    \item crece con $\alpha$, que tiende a 1 cuando $A_{fox} \gg A_{gox}$ y $C_{inj}$ es chico;
+    \item depende de $W/L$ a través de $k$.
+\end{itemize}
+Esto justifica extender el FG sobre el óxido de campo y usar un inyector de área mínima.
+
+% TODO: valores de alfa y t_fox, t_gox, t_iny para cada dispositivo
+% TODO: comparar con la sensibilidad medida (Capítulo 4) y ajustar f_T
+
+\subsection{Relación con la sensibilidad normalizada}
+Por cómo se definió $\Delta V_{FG_{eq}}$ en la Sección \ref{subsec:sens}, la variación de corriente es $\Delta I_D = g_m\,\Delta V_{FG_{eq}}$, donde $g_m$ es la pendiente de la curva de transferencia del transistor estándar con igual $W/L$ en ese punto de operación. Por lo tanto:
+\begin{equation}
+S_V = \frac{S_I}{g_m} = \frac{1}{C_{sum}}\,q\,g_0 \sum_i (1 - f_{T,i})\,A_i\,t_{ox,i}\,f_{Y,i}(E_i) \approx \alpha\,\frac{t_{fox}^2}{\varepsilon_{ox}}\,q\,g_0\,f_Y(E_{fox})\,(1 - f_T)
+\end{equation}
+$S_V$ no depende de $W/L$ y solo varía con $I_D$ a través de $f_Y(E)$. Por eso sirve para comparar dispositivos de distintas geometrías, mientras que $S_I$ define la respuesta en la aplicación real.
+
+\section{Estructura del transistor con inyector de NWELL}
+\label{sec:estructura}
+Como se ve en el corte lateral de la Figura ???, ambos transistores comparten un único Floating Gate. Del lado derecho se ubica el transistor inyector, fabricado dentro de un pozo NWELL sobre el sustrato tipo P, con sus terminales de Drain, Source y contacto de pozo cortocircuitados en un único nodo (inyector).
+
+Para inyectar electrones al FG se aplica un pulso negativo ($V_{inj} < 0$) en el inyector, manteniendo a referencia los terminales del lector y dejando el sustrato P flotante. De ese modo, el potencial del sustrato se acomoda sin que la juntura NWELL/sustrato entre en conducción directa ni genere corrientes de fuga apreciables. Al superar el campo eléctrico crítico en el óxido del inyector, los electrones atraviesan la barrera por efecto túnel de Fowler-Nordheim y quedan almacenados en el FG.
+
+El transistor inyector ocupa la menor área superficial posible que permite el proceso. Esto minimiza su acople capacitivo parásito ($C_{inj}$) con el FG (manteniéndolo aislado) y maximiza el cociente geométrico $A_{FG}/A_{iny}$ del que depende la sensibilidad.
+
+En el sector izquierdo de la Figura ??? está el transistor lector, que tiene terminales diferenciados de Drain y Source. Una vez fijada la carga en el FG, se polariza el lector en saturación con una tensión $V_{DS}$ constante y se mide la corriente $I_D$, que crece en magnitud cuanto mayor es la carga negativa almacenada. La relación entre esa corriente y el potencial equivalente $V_{FG}$ se obtiene a partir de los transistores estándar de referencia incluidos en el mismo \textit{die} (Sección \ref{sec:std}).
+
+\section{Dimensiones y geometrías de los sensores analizados}
+En el diseño del layout se dimensionaron los dispositivos con distintas relaciones $W/L$. Esto permite analizar cómo cambian las prestaciones y evaluar el compromiso entre sensibilidad sin normalizar, resolución en dosis, ruido eléctrico y coeficiente térmico. Las dimensiones de los dispositivos estudiados se resumen en el Cuadro \ref{tab:dimensiones}.
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{
+    \begin{tabular}{cccccc}
+    \toprule
+    Característica & Símbolo & PFGIW1 & PFGIW2 & PFGIW XFAB-like & PFGIP2 \\
+    \midrule
+    Ancho de finger [$\mu$m] & W & 20 & 10 & 100 & 20 \\
+    Largo del finger [$\mu$m] & L & 10 & 10 & 25 & 20 \\
+    Multiplicidad & m & 2 & 1 & 14 & 1 \\
+    Área Floating Gate [$\mu m^{2}$] & $A_{FG}$ & $400\times450$ & $225\times200$ & $375\times480$ & $400\times100$ \\
+    Área Inyector [$\mu m^{2}$] & $A_{iny}$ & $1,8\times2,4$ & $1,8\times2,4$ & $1,8\times2,4$ & $6\times6$ \\
+    \bottomrule
+    \end{tabular}%
+}
+\caption{Dimensiones de los FGMOSFET estudiados}
+\label{tab:dimensiones}
+\end{table}
+
+Del Cuadro \ref{tab:dimensiones} se deduce que, a igual nivel de carga o tensión equivalente $V_{FG}$, cada dispositivo entregará una corriente $I_D$ distinta según su $W/L$ efectivo.
+
+\section{Transistores estándar de referencia (STD1 y STD2)}
+\label{sec:std}
+Además de los FGMOSFET, el \textit{die} incluye dos transistores estándar de referencia, STD1 y STD2, fabricados en el mismo proceso y con idénticas dimensiones que los lectores de PFGIW1 y PFGIW2, respectivamente. Al no tener la compuerta aislada, su Gate es accesible desde el exterior. Midiendo sus curvas de transferencia se obtiene la relación empírica entre $V_G$ e $I_D$, lo que permite estimar la tensión equivalente $V_{FG}$ de los FGMOSFET a partir de la corriente medida.

@@ -1,0 +1,44 @@
+\chapter{Metodología y bancos de medición}
+
+\section{Instrumental utilizado en el laboratorio}
+Las caracterizaciones eléctricas se realizaron en el Laboratorio de Física de Dispositivos y Microelectrónica (LFDM) con el siguiente equipamiento:
+\begin{itemize}
+    \item Probe Station Wentworth Laboratories: posicionamiento y contacto eléctrico a nivel de \textit{die}.
+    \item Electrómetros Keithley 617: medición de corrientes del orden de picoampers y fuentes de tensión de referencia.
+    \item Escáner matricial Keithley 705: conmutación y enrutamiento programable de las conexiones.
+    \item Generador de pulsos Hewlett-Packard HP8112A: generación de pulsos para la inyección de carga.
+\end{itemize}
+
+\section{Protocolo de inyección y control de carga en la compuerta flotante}
+Para fijar la carga almacenada en los FGMOSFET se usaron scripts de Python ya desarrollados en el laboratorio. Estos scripts aplican secuencias de pulsos al inyector y miden la corriente del lector tras cada pulso, ajustando la tensión equivalente $V_{FG}$ hasta alcanzar el punto de corriente deseado.
+
+\section{Banco de ensayos bajo radiación}
+\subsection{Fuente beta de $^{90}$Sr y calibración de la tasa de dosis}
+Los ensayos de irradiación se realizaron con el cañón del LFDM, que cuenta con una fuente beta de estroncio-90 ($^{90}$Sr). Según calibraciones previas del sistema, la tasa de dosis en la posición estándar de las muestras (posición 3 en la Figura ???) es de aproximadamente $0,18\,\text{Gy/min}$.
+
+\subsection{Adquisición de la descarga temporal y sensibilidad}
+Primero se relevaron las curvas de transferencia de los dispositivos estándar (STD) para fijar las corrientes máximas correspondientes al estado de carga pleno: $1,5$\,mA para el PFGIW1, $375\,\mu$A para los PFGIW2 y PFGIP2, y $2$\,mA para el PFGIW3.
+
+En una primera tanda exploratoria se cargaron tres dispositivos (PFGIW1, PFGIW2 y PFGIW3) a una corriente inicial cercana a $2$\,mA y luego se llevaron al cañón para irradiarlos en pasos sucesivos. Esta tanda sirvió para comprobar el funcionamiento del banco de medición, familiarizarse con los scripts de inyección y verificar la caída esperada de la corriente $I_D$ con la dosis acumulada (Figura ???).
+
+A partir de estas curvas de descarga se calculó la sensibilidad en función del nivel de carga residual. Si se calcula directamente como el cociente de diferencias entre pasos sucesivos ($\Delta I_D / \Delta D$), el ruido de medición introduce saltos grandes y ruidosos en la curva. Para suavizarla se probaron dos métodos, un promedio por ventanas móviles y la derivada analítica de un ajuste polinómico sobre los datos originales. Ambos resultados se comparan en la Figura ???, donde también se observa que la sensibilidad tiende a saturar por encima de los $250\,\mu$A.
+
+En una segunda campaña, para comparar los dispositivos en condiciones equivalentes, se los inicializó al mismo nivel de tensión equivalente fijado a partir de los transistores estándar: $1,5$\,mA para el PFGIW1, $375\,\mu$A para los PFGIW2 y PFGIP2, y $2$\,mA para el PFGIW3. Durante estas irradiaciones se aplicaron intervalos de exposición crecientes para asegurar que el corrimiento de corriente en cada paso superara claramente el piso de ruido. Los resultados se muestran en la Figura ???.
+
+\section{Banco de medición de ruido eléctrico}
+El ruido en la corriente de Drain fija la resolución mínima detectable del sensor. Como la dosis se estima a partir de la diferencia de corriente entre dos mediciones, las fluctuaciones intrínsecas del dispositivo y del instrumental pueden enmascarar dosis bajas o simular un corrimiento inexistente. Para caracterizarlo, se fijaron cinco corrientes nominales de operación ($100\,\mu$A, $150\,\mu$A, $200\,\mu$A, $250\,\mu$A y $350\,\mu$A) y se registraron series temporales continuas de $7200$\,s ($2$\,horas).
+
+\subsection{Calibración de temperatura y sustracción de la deriva térmica}
+En paralelo con la corriente $I_D$, se midió la resistencia de un termistor NTC calibrado mediante la ecuación de Steinhart-Hart. Como las variaciones de temperatura ambiente en el laboratorio introducen una deriva lenta en la corriente que distorsiona el ruido de baja frecuencia, se calculó la correlación lineal entre $I_D$ y la temperatura externa y se restó esa componente térmica de la serie temporal antes de analizarla.
+
+\subsection{Cálculo del ruido referido a la entrada}
+Sobre las series temporales ya corregidas por temperatura se calculó el valor eficaz del ruido ($\sigma_I$). Dividiendo $\sigma_I$ por la sensibilidad $S_I$ obtenida previamente, se obtuvo el error equivalente en dosis debido al ruido eléctrico.
+
+\section{Banco de caracterización térmica (ZTC)}
+La caracterización térmica busca identificar el punto de Coeficiente Térmico Nulo (ZTC), donde se cancelan los efectos opuestos de la temperatura sobre la movilidad de portadores y sobre la tensión umbral, manteniendo estable la corriente $I_D$. Además, se midió el coeficiente térmico en las mismas corrientes nominales de los ensayos de ruido para evaluar el compromiso entre sensibilidad, ruido y deriva térmica según el nivel de carga.
+
+\subsection{Barrido de temperatura entre 30 °C y 130 °C}
+Las mediciones térmicas se realizaron con el \textit{chuck} térmico del NanoLab de la UTN. Manteniendo fijos los niveles de carga usados en los ensayos de ruido, se barrieron temperaturas entre $30$\,°C y $130$\,°C y se registraron las curvas de salida de los FGMOSFET una vez estabilizada cada temperatura.
+
+\subsection{Extracción del coeficiente ($\alpha_I$) y validación física}
+De las curvas medidas a $V_{DS} = -4,5$\,V se extrajo el coeficiente de temperatura $\alpha_I = \partial I_D / \partial T$ para cada nivel de carga y se determinó por cruce por cero la corriente $I_{ZTC}$.
