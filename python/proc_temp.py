@@ -76,7 +76,7 @@ def obtener_analisis_temperatura(lista_dispositivos, corrientes_normalizadas, li
         "alpha_vs_i": alpha_vs_i
     }
 
-
+@st.cache_data
 def obtener_analisis_temperatura_v2(lista_dispositivos, lista_temperaturas, die="DIE4", es_std=False, fecha="**"):
     """
     Procesa curvas de transferencia I-V a distintas temperaturas.
@@ -89,6 +89,7 @@ def obtener_analisis_temperatura_v2(lista_dispositivos, lista_temperaturas, die=
     alpha_vs_vgs = {}
     alpha_vs_i = {}
     vgs_vs_t_fijo = {}
+    alpha_corrientes_fijas = {}
 
     CORRIENTES_TEST_UA = [0.1, 1.0, 10.0, 100.0]
 
@@ -197,6 +198,7 @@ def obtener_analisis_temperatura_v2(lista_dispositivos, lista_temperaturas, die=
                             recta_ajuste = coef[0] * temps_disponibles + coef[1]
 
                             etiqueta_base = f"{disp} @ {i_target} µA"
+                            alpha_corrientes_fijas[etiqueta_base] = coef[0] * 1e3
 
                             # 1. Puntos experimentales
                             vgs_vs_t_fijo[f"{etiqueta_base} (Medido)"] = {
@@ -214,5 +216,179 @@ def obtener_analisis_temperatura_v2(lista_dispositivos, lista_temperaturas, die=
         "iv_vs_t": iv_vs_t,
         "alpha_vs_vgs": alpha_vs_vgs,
         "alpha_vs_i": alpha_vs_i,
-        "vgs_vs_t_fijo": vgs_vs_t_fijo
+        "vgs_vs_t_fijo": vgs_vs_t_fijo,
+        "alpha_corrientes_fijas": alpha_corrientes_fijas
     }
+
+
+def obtener_evolucion_coeficiente_termico(
+    lista_dispositivos,
+    lista_temperaturas,
+    corrientes,
+    postrad_por_fecha,
+    die="DIE4",
+    en_dosis=False
+):
+    from proc_evo import calcular_tiempo_acumulado, TASA_DOSIS
+
+    resultado = {}
+    factor_x = TASA_DOSIS if en_dosis else 1.0
+
+    for fecha, nro_postrad in postrad_por_fecha.items():
+
+        tiempo = calcular_tiempo_acumulado(
+            nro_postrad,
+            tipo_tanda="FOXFET",
+            tanda="tanda2"
+        )
+
+        datos_temp = obtener_analisis_temperatura_v2(
+            lista_dispositivos,
+            lista_temperaturas,
+            die=die,
+            es_std=False,
+            fecha=fecha
+        )
+
+        alphas = datos_temp["alpha_corrientes_fijas"]
+
+        for disp in lista_dispositivos:
+            for corr in corrientes:
+
+                etiqueta = f"{disp} @ {float(corr)} µA"
+
+                if etiqueta not in alphas:
+                    continue
+
+                if etiqueta not in resultado:
+                    resultado[etiqueta] = {
+                        "x": [],
+                        "y": []
+                    }
+
+                resultado[etiqueta]["x"].append(
+                    tiempo * factor_x
+                )
+
+                resultado[etiqueta]["y"].append(
+                    alphas[etiqueta]
+                )
+
+    # Ordenar por tiempo de irradiación
+    for etiqueta, serie in resultado.items():
+
+        x = np.array(serie["x"])
+        y = np.array(serie["y"])
+
+        idx = np.argsort(x)
+
+        resultado[etiqueta] = {
+            "x": x[idx],
+            "y": y[idx]
+        }
+
+    return resultado
+
+
+def calcular_ztc(corrientes, alphas):
+
+    corrientes = np.asarray(corrientes)
+    alphas = np.asarray(alphas)
+
+    cruces = []
+
+    for i in range(len(alphas) - 1):
+
+        i1 = corrientes[i]
+        i2 = corrientes[i + 1]
+
+        a1 = alphas[i]
+        a2 = alphas[i + 1]
+
+        if a1 == 0:
+            cruces.append(i1)
+
+        elif a1 * a2 < 0:
+
+            i_ztc = i1 - a1 * (i2 - i1) / (a2 - a1)
+
+            cruces.append(i_ztc)
+
+    if len(alphas) > 0 and alphas[-1] == 0:
+        cruces.append(corrientes[-1])
+
+    if len(cruces) == 1:
+        return float(cruces[0])
+
+    return None
+
+
+def obtener_evolucion_ztc(
+    lista_dispositivos,
+    lista_temperaturas,
+    postrad_por_fecha,
+    die="DIE4",
+    en_dosis=False
+):
+    from proc_evo import calcular_tiempo_acumulado, TASA_DOSIS
+
+    resultado = {}
+    factor_x = TASA_DOSIS if en_dosis else 1.0
+
+    for fecha, nro_postrad in postrad_por_fecha.items():
+
+        tiempo = calcular_tiempo_acumulado(
+            nro_postrad,
+            tipo_tanda="FOXFET",
+            tanda="tanda2"
+        )
+
+        datos_temp = obtener_analisis_temperatura_v2(
+            lista_dispositivos,
+            lista_temperaturas,
+            die=die,
+            es_std=False,
+            fecha=fecha
+        )
+
+        curvas_alpha = datos_temp["alpha_vs_i"]
+
+        for disp in lista_dispositivos:
+
+            if disp not in curvas_alpha:
+                continue
+
+            corrientes = curvas_alpha[disp]["x"]
+            alphas = curvas_alpha[disp]["y"]
+
+            i_ztc = calcular_ztc(corrientes, alphas)
+
+            if i_ztc is None:
+                continue
+
+            if disp not in resultado:
+                resultado[disp] = {
+                    "x": [],
+                    "y": []
+                }
+
+            resultado[disp]["x"].append(
+                tiempo * factor_x
+            )
+
+            resultado[disp]["y"].append(i_ztc)
+
+    for disp, serie in resultado.items():
+
+        x = np.array(serie["x"])
+        y = np.array(serie["y"])
+
+        idx = np.argsort(x)
+
+        resultado[disp] = {
+            "x": x[idx],
+            "y": y[idx]
+        }
+
+    return resultado
+

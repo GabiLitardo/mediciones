@@ -243,6 +243,85 @@ def render_FOXFET (template):
             template=template
         )
 
+
+        st.markdown("---")
+        st.subheader("Evolución del Coeficiente Térmico")
+
+        en_dosis = st.checkbox(
+            "Graficar en función de dosis acumulada?",
+            value=False,
+            key="dosis_alpha"
+        )
+
+        corrientes_alpha = st.multiselect(
+            "Corrientes de polarización:",
+            options=CORRIENTES,
+            default=[10],
+            key="corrientes_alpha"
+        )
+
+        postrad_por_fecha = {
+            "2026-08-28": 0,
+            "2026-09-18": 8,
+            "2026-10-02": 16,
+            "2026-10-09": 24,
+            "2026-12-04": 32
+        }
+
+        datos_alpha_evo = proc_temp.obtener_evolucion_coeficiente_termico(
+            lista_dispositivos=DISPOS,
+            lista_temperaturas=TEMPERATURAS,
+            corrientes=corrientes_alpha,
+            postrad_por_fecha=postrad_por_fecha,
+            die=die,
+            en_dosis=en_dosis
+        )
+
+        if datos_alpha_evo:
+            graficos.graficar_curvas(
+                titulo=f"Evolución del Coeficiente Térmico - {die}",
+                dict_datos=datos_alpha_evo,
+                xlabel="Dosis acumulada [Gy]" if en_dosis
+                       else "Tiempo de irradiación [min]",
+                ylabel=r"$\text{Coeficiente Térmico }\alpha_V\text{ [mV/°C]}$",
+                modo="markers",
+                template=template
+            )
+        else:
+            st.info("No hay datos disponibles para graficar.")
+
+
+        st.markdown("---")
+        st.subheader("Evolución del ZTC")
+
+        en_dosis_ztc = st.checkbox(
+            "Graficar ZTC en función de dosis acumulada?",
+            value=False,
+            key="dosis_ztc"
+        )
+
+        datos_ztc = proc_temp.obtener_evolucion_ztc(
+            lista_dispositivos=DISPOS,
+            lista_temperaturas=TEMPERATURAS,
+            postrad_por_fecha=postrad_por_fecha,
+            die=die,
+            en_dosis=en_dosis_ztc
+        )
+
+        if datos_ztc:
+            graficos.graficar_curvas(
+                titulo=f"Evolución del ZTC - {die}",
+                dict_datos=datos_ztc,
+                xlabel="Dosis acumulada [Gy]" if en_dosis_ztc
+                       else "Tiempo de irradiación [min]",
+                ylabel=r"$I_{ZTC}\text{ [}\mu\text{A]}$",
+                modo="markers",
+                template=template
+            )
+        else:
+            st.info("No se encontraron cruces por cero únicos.")
+
+
     # =====================================================================
     # SECCIÓN 5: RESUMEN
     # =====================================================================
