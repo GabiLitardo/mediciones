@@ -70,13 +70,22 @@ def _obtener_version_m(path):
     return -1
 
 
-def cargar_medicion_temperatura(disp, corr, temp, es_fox=False, die="DIE4", es_std=False, fecha="**"):
+def cargar_medicion_temperatura(disp, corr, temp, es_fox=False, die="DIE4", es_std=False, fecha="**", medicion=None):
     if es_fox:
         tension="-5" if es_std else "5"
         archivos = list(Path(".").glob(f"{fecha}/*_UTN_{die}_{disp}_VD={tension}_{temp}_M*.csv"))
         
+        if medicion is not None:
+            archivos = [
+                a for a in archivos
+                if _obtener_version_m(a) == medicion
+            ]
+
         if archivos:
-            archivo_reciente = max(archivos, key=_obtener_version_m)
+            archivo_reciente = max(
+                archivos,
+                key=_obtener_version_m
+            )
             # as_posix() para que mantenga la carpeta en la búsqueda interna
             mediciones = matchear_archivos(archivo_reciente.as_posix(), tipo_medicion="temperatura_fox")
             return mediciones[0] if mediciones else None

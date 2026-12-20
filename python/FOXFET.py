@@ -206,13 +206,26 @@ def render_FOXFET (template):
         else:
             fecha="**"
 
+        seleccion_m = st.selectbox(
+            "Seleccionar medición",
+            options=["Última disponible", "M1", "M2", "M3"],
+            index=0,
+            key="medicion_temperatura"
+        )
+
+        medicion = (
+            None if seleccion_m == "Última disponible"
+            else int(seleccion_m[1:])
+        )
+
 
         datos_temp_fox = proc_temp.obtener_analisis_temperatura_v2(
             DISPOS, 
             TEMPERATURAS, 
             die=die,
             es_std=False,
-            fecha=fecha
+            fecha=fecha,
+            medicion=medicion
         )
 
         graficos.graficar_curvas(

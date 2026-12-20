@@ -77,7 +77,7 @@ def obtener_analisis_temperatura(lista_dispositivos, corrientes_normalizadas, li
     }
 
 @st.cache_data
-def obtener_analisis_temperatura_v2(lista_dispositivos, lista_temperaturas, die="DIE4", es_std=False, fecha="**"):
+def obtener_analisis_temperatura_v2(lista_dispositivos, lista_temperaturas, die="DIE4", es_std=False, fecha="**", medicion=None):
     """
     Procesa curvas de transferencia I-V a distintas temperaturas.
     - Si es_std=False (FOXFET): 
@@ -98,7 +98,7 @@ def obtener_analisis_temperatura_v2(lista_dispositivos, lista_temperaturas, die=
 
         # 1. Carga de datos crudos
         for temp in lista_temperaturas:
-            datos = cargar_medicion_temperatura(disp, corr=None, temp=temp, es_fox=True, die=die, es_std=es_std, fecha=fecha)
+            datos = cargar_medicion_temperatura(disp, corr=None, temp=temp, es_fox=True, die=die, es_std=es_std, fecha=fecha, medicion=medicion)
             if datos is not None:
                 vgs = datos[:, 0]
                 id_uA = np.abs(datos[:, 1]) * 1e6
@@ -227,7 +227,8 @@ def obtener_evolucion_coeficiente_termico(
     corrientes,
     postrad_por_fecha,
     die="DIE4",
-    en_dosis=False
+    en_dosis=False,
+    medicion=None
 ):
     from proc_evo import calcular_tiempo_acumulado, TASA_DOSIS
 
@@ -328,7 +329,8 @@ def obtener_evolucion_ztc(
     lista_temperaturas,
     postrad_por_fecha,
     die="DIE4",
-    en_dosis=False
+    en_dosis=False,
+    medicion=None
 ):
     from proc_evo import calcular_tiempo_acumulado, TASA_DOSIS
 
@@ -348,7 +350,8 @@ def obtener_evolucion_ztc(
             lista_temperaturas,
             die=die,
             es_std=False,
-            fecha=fecha
+            fecha=fecha,
+            medicion=medicion
         )
 
         curvas_alpha = datos_temp["alpha_vs_i"]
