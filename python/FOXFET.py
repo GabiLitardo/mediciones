@@ -228,20 +228,33 @@ def render_FOXFET (template):
             medicion=medicion
         )
 
-        semilog_iv = st.checkbox(
-            "Escala semilogarítmica",
-            value=False,
-            key="semilog_iv_temp"
-        )        
         graficos.graficar_curvas(
             titulo="Curvas de Transferencia vs Temperatura (@ VD = 5V)",
             dict_datos=datos_temp_fox["iv_vs_t"],
             xlabel=r"$\text{Tensión }V_{GS}\text{ [V]}$",
-            ylabel=r"$\text{Corriente }I_D\text{ [}\mu \text{A]}$",
-            modo='markers',
+            ylabel=r"$\text{Corriente }I_D\text{ [}\mu\text{A]}$",
+            modo="markers",
+            template=template
+        )
+
+        st.subheader("Comparación de curvas de transferencia")
+
+        semilog_iv = st.checkbox(
+            "Escala semilogarítmica",
+            value=True,
+            key="semilog_iv_temp"
+        )
+
+        graficos.graficar_curvas(
+            titulo="Curvas de Transferencia vs Temperatura (@ VD = 5V)",
+            dict_datos=datos_temp_fox["iv_vs_t"],
+            xlabel=r"$\text{Tensión }V_{GS}\text{ [V]}$",
+            ylabel=r"$\text{Corriente }I_D\text{ [}\mu\text{A]}$",
+            modo="lines",
             template=template,
             logy=semilog_iv
-        )
+        )       
+
 
         graficos.graficar_curvas(
             titulo=r"$\text{Verificación de Linealidad: }V_{GS}\text{ vs Temperatura (a }I_D\text{ fija)}$",
