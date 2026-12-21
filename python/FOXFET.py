@@ -228,13 +228,19 @@ def render_FOXFET (template):
             medicion=medicion
         )
 
+        semilog_iv = st.checkbox(
+            "Escala semilogarítmica",
+            value=False,
+            key="semilog_iv_temp"
+        )        
         graficos.graficar_curvas(
             titulo="Curvas de Transferencia vs Temperatura (@ VD = 5V)",
             dict_datos=datos_temp_fox["iv_vs_t"],
             xlabel=r"$\text{Tensión }V_{GS}\text{ [V]}$",
             ylabel=r"$\text{Corriente }I_D\text{ [}\mu \text{A]}$",
             modo='markers',
-            template=template
+            template=template,
+            logy=semilog_iv
         )
 
         graficos.graficar_curvas(
@@ -334,6 +340,101 @@ def render_FOXFET (template):
         else:
             st.info("No se encontraron cruces por cero únicos.")
 
+        st.markdown("---")
+        st.subheader("Comparación térmica entre campañas")
+
+        disp_comparacion = st.selectbox(
+            "Seleccionar dispositivo",
+            options=DISPOS,
+            index=1,
+            key="disp_comparacion"
+        )
+
+        corriente_comparacion = st.selectbox(
+            "Corriente de polarización [µA]",
+            options=CORRIENTES,
+            index=2,
+            key="corr_comparacion"
+        )
+
+        datos_comparacion = {}
+
+        for fecha_campana, nro_postrad in postrad_por_fecha.items():
+
+            datos_temp = proc_temp.obtener_analisis_temperatura_v2(
+                [disp_comparacion],
+                TEMPERATURAS,
+                die=die,
+                es_std=False,
+                fecha=fecha_campana,
+                medicion=medicion
+            )
+
+            curvas = datos_temp["vgs_vs_t_fijo"]
+
+            etiqueta = f"{disp_comparacion} @ {float(corriente_comparacion)} µA"
+
+            for tipo in ["Medido", "Fit"]:
+
+                clave = f"{etiqueta} ({tipo})"
+
+                if clave in curvas:
+                    datos_comparacion[f"Postrad {nro_postrad} ({tipo})"] = curvas[clave]
+
+        if datos_comparacion:
+            graficos.graficar_curvas(
+                titulo=f"Comparación térmica - {die} - {disp_comparacion} @ {corriente_comparacion} µA",
+                dict_datos=datos_comparacion,
+                xlabel="Temperatura [°C]",
+                ylabel=r"$V_{GS}\text{ [V]}$",
+                modo="markers+lines",
+                template=template
+            )
+        else:
+            st.info("No hay datos disponibles.")
+        st.subheader("Comparación térmica normalizada")
+
+        datos_normalizados = {}
+
+        for nro_postrad in postrad_por_fecha.values():
+
+            clave_medido = f"Postrad {nro_postrad} (Medido)"
+
+            if clave_medido not in datos_comparacion:
+                continue
+
+            x_medido = np.asarray(datos_comparacion[clave_medido]["x"])
+            y_medido = np.asarray(datos_comparacion[clave_medido]["y"])
+
+            idx_ref = np.where(x_medido == 30)[0]
+
+            if len(idx_ref) == 0:
+                continue
+
+            referencia = y_medido[idx_ref[0]]
+
+            for tipo in ["Medido", "Fit"]:
+
+                clave = f"Postrad {nro_postrad} ({tipo})"
+
+                if clave in datos_comparacion:
+
+                    datos_normalizados[clave] = {
+                        "x": datos_comparacion[clave]["x"],
+                        "y": np.asarray(datos_comparacion[clave]["y"]) - referencia
+                    }
+
+        if datos_normalizados:
+            graficos.graficar_curvas(
+                titulo=f"Comparación térmica normalizada - {die} - {disp_comparacion} @ {corriente_comparacion} µA",
+                dict_datos=datos_normalizados,
+                xlabel="Temperatura [°C]",
+                ylabel=r"$\Delta V_{GS}\text{ [V]}$",
+                modo="markers+lines",
+                template=template
+            )
+        else:
+            st.info("No hay datos disponibles para normalizar.")
 
     # =====================================================================
     # SECCIÓN 5: RESUMEN
