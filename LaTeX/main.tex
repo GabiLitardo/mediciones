@@ -2,7 +2,8 @@
 
 \usepackage{float}
 \usepackage[utf8]{inputenc}
-\usepackage[spanish]{babel}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{fancyhdr}
 \usepackage{amsmath,amssymb}
 \usepackage{geometry}
 \usepackage{graphicx}
@@ -19,8 +20,19 @@
     left=3cm,
     right=2.5cm,
     top=3cm,
-    bottom=2.5cm
+    bottom=2.5cm,
+    headheight=15pt
 }
+
+% Encabezado y pie: autor | Tesis de grado, número de página centrado, con líneas
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Gabriel Julián Litardo}
+\fancyhead[R]{Tesis de grado}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0.4pt}}
 
 \hypersetup{
     colorlinks=true,
@@ -34,21 +46,25 @@
 \author{Gabriel Julián Litardo}
 \date{2026}
 
-
+%\includeonly{capitulos/cap2}
 \begin{document}
 \input{caratula.tex}
 \tableofcontents
 
 \chapter*{Resumen}
-Este trabajo de tesis estudia y caracteriza dispositivos MOSFET de tipo Floating Gate para su uso como dosímetros de radiación ionizante en radioterapia y en el ambiente aeroespacial.
+Este trabajo de tesis estudia y caracteriza transistores MOS de compuerta flotante (FGMOSFET, \textit{Floating Gate MOS Field Effect Transistor}) de canal P para su uso como dosímetros de radiación ionizante en radioterapia y en el ambiente aeroespacial. Los dispositivos se fabricaron en un proceso CMOS comercial de $500$\,nm, sin pasos de fabricación agregados, y extienden la compuerta flotante sobre el óxido de campo para ganar sensibilidad. Al tener la compuerta aislada no hace falta polarizarlos durante la exposición, y la carga almacenada se mantiene estable en el tiempo, lo que mitiga el \textit{fading}.
 
-El aporte principal es el estudio de FGMOSFETs (\textit{Floating Gate MOS Field Effect Transistor}) con inyector de NWELL. Su ventaja frente a los transistores estándar es que, al tener la compuerta aislada, no hace falta polarizar el dispositivo durante la exposición a la radiación. Además, la carga almacenada en el Gate (tanto por inyección previa como por irradiación) se mantiene más estable en el tiempo, lo que mitiga la pérdida de información o \textit{fading}.
+Se estudiaron cuatro sensores: tres con inyector de NWELL (PFGIW1, PFGIW2 y PFGIW3), con distintas geometrías del transistor lector, y uno con inyector de poly2 (PFGIP2), que sirve de nexo con trabajos previos del laboratorio. A partir del proceso tecnológico y la geometría de cada uno se calculó su factor de acople capacitivo $\alpha$, que resultó cercano a 1 en PFGIW1 y PFGIW2, de $0,83$ en PFGIP2 y de apenas $0,17$ en PFGIW3, cuyo lector de gran área absorbe la mayor parte de la carga colectada.
 
-\include{capitulos_v2/cap1}
-\include{capitulos_v2/cap2}
-\include{capitulos_v2/cap3}
-\include{capitulos_v2/cap4}
-\include{capitulos_v2/cap5}
+Los dispositivos se cargaron por efecto túnel Fowler-Nordheim mediante inyección por pulsos y se irradiaron con una fuente beta de $^{90}$Sr. Cargados a la misma tensión equivalente de compuerta flotante, PFGIW1, PFGIW2 y PFGIP2 mostraron la misma sensibilidad normalizada, de entre $50$ y $95$\,mV/Gy, mientras que la del PFGIW3 fue unas seis veces menor, en acuerdo con su $\alpha$. En corriente, las sensibilidades llegaron a unos $30\,\mu$A/Gy en los dispositivos de mayor $W/L$.
+
+Se caracterizó además el desempeño como sensor fuera de la radiación. El coeficiente térmico de la corriente, medido entre $30$ y $130\,^\circ$C, resultó negativo en todo el rango de operación y, normalizado por $W/L$, igual en todos los dispositivos e igual al de transistores estándar del mismo \textit{die}: la deriva térmica la fija el transistor lector. La corriente de coeficiente térmico nulo se ubica en el orden de $10\,\mu$A normalizados, muy por debajo de los niveles de carga útiles. El ruido eléctrico, medido en series de dos horas con corrección de la deriva térmica, se mantuvo en decenas de nA. Traducidos a dosis, el ruido implica errores menores a $1$\,cGy, mientras que cada grado de variación de temperatura implica entre $2$ y $15$\,cGy, por lo que la temperatura es la principal limitación del sensor en las condiciones estudiadas.
+
+\include{capitulos/cap1}
+\include{capitulos/cap2}
+\include{capitulos/cap3}
+\include{capitulos/cap4}
+\include{capitulos/cap5}
 
 \begin{thebibliography}{99}
 
@@ -68,7 +84,6 @@ Sebastian Carbonetto, Luciano Genovese, Lucas Sambuco Salomone, Mariano Garcia-I
 Sebastian Carbonetto, Juan Cruz Suarez Martene, Mariano Garcia-Inza y Adrian Faigon,
 ``Injection Mesurements and Simulation for a Floating Gate MOSFET Designed for Radiation Measurements.''
 
-%NUEVO: tesis previas del laboratorio (completar datos)
 \bibitem{tesis-lunimo}
 Luciana Nimo,
 ``Estudio de efectos de radiación en estructuras MOS basadas en óxido de campo. Aplicación a dosimetría.''

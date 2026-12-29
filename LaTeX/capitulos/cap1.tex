@@ -31,7 +31,7 @@ La \textbf{tasa de dosis} $\frac{dD}{dt}$ es la dosis absorbida por unidad de ti
 Además de los dispositivos MOS, existen distintas tecnologías convencionales para medir radiación, cada una con limitaciones específicas:
 
 \begin{itemize}
-    \item \textbf{Placas fotográficas y dosímetros de película (Film Badges):} su funcionamiento se basa en la liberación de electrones a causa de la raidación incidente. Los cuales reaccionan con iones de Plata y forman Plata metálica, de color negro. Esto deja un registro permanente de la dosis recibida, que mediante una lectura de densitometría del material se puede estimar. Cuanto mayor el ennegrecimiento, mayor la dosis.
+    \item \textbf{Placas fotográficas y dosímetros de película (Film Badges):} su funcionamiento se basa en la liberación de electrones a causa de la radiación incidente. Los cuales reaccionan con iones de Plata y forman Plata metálica, de color negro. Esto deja un registro permanente de la dosis recibida, que mediante una lectura de densitometría del material se puede estimar. Cuanto mayor el ennegrecimiento, mayor la dosis.
 
     \item \textbf{Contadores Geiger:} miden la ionización de un gas contenido entre electrodos polarizados, ya sea la carga recolectada o los eventos individuales. Siguen siendo una referencia por su precisión, pero son voluminosos, requieren tensiones de polarización altas y no sirven para medir en cavidades pequeñas ni directamente \textit{in vivo}.
 
@@ -55,7 +55,7 @@ La radiación también degrada los dispositivos electrónicos, porque modifica l
 
 Como la radiación ionizante no se percibe con los sentidos y daña tanto a los tejidos como a la electrónica, hace falta medirla. De eso se ocupa la dosimetría, de cuantificar la energía que la radiación deposita en un material.
 
-Este trabajo se realizó en el Laboratorio de Física de Dispositivos y Microelectrónica (LFDM) de la Facultad de Ingeniería de la Universidad de Buenos Aires. En el LFDM se estudia desde hace años el efecto de la radiación en transistores MOS, tanto los fenómenos físicos de captura de carga como su uso como sensores. En los últimos años el foco estuvo puesto en sensores fabricados con procesos CMOS estándar, sin pasos ad-hoc, y en dispositivos de compuerta flotante que permiten controlar la carga almacenada.
+Este trabajo se realizó en el Laboratorio de Física de Dispositivos y Microelectrónica (LFDM) de la Facultad de Ingeniería de la Universidad de Buenos Aires. En el LFDM se estudia desde hace años el efecto de la radiación en transistores MOS, tanto los fenómenos físicos de captura de carga como su uso como sensores. En los últimos años el foco estuvo puesto en sensores fabricados con procesos CMOS estándar, sin fabricación ad-hoc, y en dispositivos de compuerta flotante que permiten controlar la carga almacenada.
 
 \section{Fundamentos de la dosimetría MOS}
 \label{sec:fundamentos}
@@ -74,7 +74,7 @@ El corrimiento de $V_T$ en función de la dosis acumulada viene dado por:
 \end{equation}
 donde $x$ es la distancia desde el Gate hacia la interfaz con el semiconductor, $t_{ox}$ es el espesor del óxido, $\rho(x)$ es la densidad volumétrica de carga atrapada, $\varepsilon_{SiO_2}$ es la permitividad del óxido de silicio y $C'_{ox}$ es la capacitancia del óxido por unidad de área. $\Delta Q_{IT}$ es la variación de densidad superficial de carga en las trampas de interfaz, originadas cuando los huecos (o los protones que liberan al desplazarse) alcanzan la interfaz y desprenden átomos de hidrógeno que pasivaban enlaces del silicio. En un transistor de canal P estas trampas se cargan positivamente, de ahí el signo negativo del segundo término en \eqref{eq:vt}.
 
-Una vez caracterizado el corrimiento de $V_T$ frente a la dosis —es decir, calibrada la sensibilidad del sensor—, se puede invertir el proceso, medir $\Delta V_T$ y estimar la dosis recibida.
+Una vez caracterizado el corrimiento de $V_T$ frente a la dosis, es decir, calibrada la sensibilidad del sensor, se puede invertir el proceso, medir $\Delta V_T$ y estimar la dosis recibida.
 
 Como la carga generada y el corrimiento de $V_T$ dependen fuertemente del espesor del óxido, se propusieron estructuras que aprovechan los óxidos gruesos ya presentes en los procesos CMOS estándar. Un ejemplo es el FOXFET (\textit{Field Oxide FET}), fabricado sobre el óxido de campo, que alcanza mayor sensibilidad que un transistor convencional de óxido delgado.
 
@@ -84,7 +84,7 @@ La dosimetría MOS convencional tiene dos limitaciones prácticas. Primero, para
 
 El FGMOSFET de canal P resuelve ambos puntos. El nodo del Floating Gate (FG) está completamente aislado y su carga se fija inyectando electrones por efecto túnel de Fowler-Nordheim. Con el FG precargado negativamente, el campo eléctrico que generan esos electrones separa los pares electrón-hueco creados por la radiación. Al irradiar, los huecos generados en el óxido migran hacia el FG, neutralizan parte de su carga y reducen el módulo de $V_{FG}$.
 
-Visto como un transistor estándar, esto equivale a reducir $|V_G|$. El punto de operación se desplaza sobre la curva de transferencia y cae la corriente $I_D$. Midiendo la diferencia de $I_D$ antes y después de la exposición se estima la dosis recibida. Así, el dosímetro opera de forma \textit{pasiva}, sin fuentes de alimentación ni polarización durante la irradiación.
+Visto como un transistor estándar, esto equivale a reducir $|V_G|$. El punto de operación se desplaza sobre la curva de transferencia y cae la corriente $|I_D|$. Midiendo la diferencia de $I_D$ antes y después de la exposición se estima la dosis recibida. Así, el dosímetro opera de forma \textit{pasiva}, sin fuentes de alimentación ni polarización durante la irradiación.
 
 Para ganar sensibilidad en procesos CMOS modernos se extiende el área del FG fuera de la zona activa del canal, apoyándolo sobre el óxido de campo (\textit{Field Oxide} o FOX), como muestra la Figura \ref{fig:corte_pfgiw}. Como el espesor del óxido de campo ($t_{fox}$) es uno o dos órdenes de magnitud mayor que el del óxido de compuerta ($t_{gox}$), aumenta mucho el volumen disponible para recolectar carga inducida por radiación, y la sensibilidad $S$ escala aproximadamente con $t_{fox}^2$. Además, al estar el FG confinado por barreras de potencial altas, la neutralización de carga es acumulativa y estable en el tiempo, lo que mitiga el \textit{fading}. El modelo capacitivo del FG y la deducción de la sensibilidad se desarrollan en el Capítulo \ref{cap:dispositivos}.
 
@@ -113,7 +113,7 @@ expresada en mV/Gy. A diferencia de $S_I$, no depende de $W/L$, por lo que permi
 \label{sec:fn}
 El nivel inicial de carga del FG define el punto de operación y la sensibilidad del sensor. Para fijarlo se inyectan portadores por efecto túnel de Fowler-Nordheim (FN).
 
-Sin entrar en detalle sobre la estructura que se muestra en la Figura \ref{tikz:sine}, ya que será estudiada más adelante en \ref{sec:estructura}, podemos ver dos materiales semiconductores en los extremos que llamaremos Lector e Inyector, y, entre ellos, una deposición de poly1 que actuará como el Floating Gate, aislado por dos capas de óxido a cada lado, un óxido de tunnel (de espesor $t_{to}$) y un óxido de gate (de espesor $t_{go}$)
+Sin entrar en detalle sobre la estructura que se muestra en la Figura \ref{tikz:sine}, ya que será estudiada más adelante en \ref{sec:estructura}, podemos ver dos materiales semiconductores en los extremos que llamaremos Lector e Inyector, y, entre ellos, una deposición de poly1 que actuará como el Floating Gate, aislado por dos capas de óxido a cada lado, un óxido de tunnel (de espesor $t_{to}$) y un óxido de gate (de espesor $t_{go}$). En los dispositivos con inyector de NWELL ambos son el mismo óxido de compuerta del proceso ($t_{to} = t_{go}$), por eso se dibujan con igual espesor; lo que distingue al óxido de túnel no es su espesor sino que es el que recibe la tensión de inyección. En el PFGIP2, en cambio, el túnel ocurre a través del óxido de interpoly, más grueso (Sección \ref{sec:proceso})
 
 \begin{figure}[H]
     \centering
@@ -124,35 +124,35 @@ Sin entrar en detalle sobre la estructura que se muestra en la Figura \ref{tikz:
 ]
 
     % --- COORDENADAS EN EJE X ---
-    % Sustrato Lector:   0.0 a 3.5
-    % Óxido de Lector:   3.5 a 5.0 (más grueso)
+    % Sustrato Lector:   0.0 a 4.0
+    % Óxido de Lector:   4.0 a 5.0 (mismo espesor que el de túnel)
     % Floating Gate:     5.0 a 7.0 (metal, en el centro)
-    % Óxido de Túnel:    7.0 a 8.0 (delgado)
+    % Óxido de Túnel:    7.0 a 8.0
     % Sustrato Inyector: 8.0 a 11.5
 
     % --- 1. SUSTRATO MOSFET LECTOR ---
     \node[align=center, font=\footnotesize\bfseries] at (1.5, 6.2) {Lector};
     
     % Ec
-    \draw[thick] (0.2, 4.4) -- (2.2, 4.4) .. controls (2.8, 4.4) and (3.1, 4.1) .. (3.5, 3.8);
+    \draw[thick] (0.2, 4.4) -- (2.2, 4.4) .. controls (2.8, 4.4) and (3.1, 4.1) .. (4.0, 3.8);
     \node[left, font=\footnotesize] at (0.2, 4.4) {$E_C$};
 
     % Ev
-    \draw[thick] (0.2, 3.2) -- (2.2, 3.2) .. controls (2.8, 3.2) and (3.1, 2.9) .. (3.5, 2.6);
+    \draw[thick] (0.2, 3.2) -- (2.2, 3.2) .. controls (2.8, 3.2) and (3.1, 2.9) .. (4.0, 2.6);
     \node[left, font=\footnotesize] at (0.2, 3.2) {$E_V$};
 
-    % --- 2. ÓXIDO DE COMPUERTA (Lector, más grueso) ---
-    \draw[oxide] (3.5, 0.2) rectangle (5.0, 6.8);
-    \node[align=center, font=\footnotesize\bfseries] at (4.25, 7.3) {Gate oxide};
-    \node[font=\footnotesize] at (4.25, 6.4) {$E_C$};
-    \node[font=\footnotesize] at (4.25, 0.6) {$E_V$};
+    % --- 2. ÓXIDO DE COMPUERTA (Lector) ---
+    \draw[oxide] (4.0, 0.2) rectangle (5.0, 6.8);
+    \node[align=center, font=\footnotesize\bfseries] at (4.5, 7.3) {Gate oxide};
+    \node[font=\footnotesize] at (4.5, 6.4) {$E_C$};
+    \node[font=\footnotesize] at (4.5, 0.6) {$E_V$};
 
     % --- 3. FLOATING GATE COMÚN (Centro, Metal: estados llenos hasta y=3.45) ---
     \fill[metal] (5.0, 0.2) rectangle (7.0, 3.45);
     \draw[thick] (5.0, 3.45) -- (7.0, 3.45); % Único nivel superior del metal
     \node[align=center, font=\footnotesize\bfseries] at (6.0, 6.2) {FG};
 
-    % --- 4. ÓXIDO DE TÚNEL (Inyector, más delgado) ---
+    % --- 4. ÓXIDO DE TÚNEL (Inyector) ---
     \draw[oxide] (7.0, 0.2) rectangle (8.0, 6.8);
     \node[align=center, font=\footnotesize\bfseries] at (7.5, 7.3) {Tunnel oxide};
     \node[font=\footnotesize] at (7.5, 6.4) {$E_C$};
@@ -185,8 +185,8 @@ Sin campo eléctrico externo, el diagrama de bandas es el de la Figura \ref{tikz
 ]
 
     % --- COORDENADAS EN EJE X ---
-    % Sustrato Lector:   0.0 a 3.5  (V = 0)
-    % Óxido de Lector:   3.5 a 5.0  (más grueso)
+    % Sustrato Lector:   0.0 a 4.0  (V = 0)
+    % Óxido de Lector:   4.0 a 5.0  (mismo espesor que el de túnel)
     % Floating Gate:     5.0 a 7.0  (metal, en el centro)
     % Óxido de Túnel:    7.0 a 8.0  (delgado, barrera triangular)
     % Sustrato Inyector: 8.0 a 11.5 (V < 0 fuerte -> Ec sube a 6.2)
@@ -195,18 +195,18 @@ Sin campo eléctrico externo, el diagrama de bandas es el de la Figura \ref{tikz
     \node[align=center, font=\footnotesize\bfseries] at (1.5, 8.2) {Lector};
     
     % Ec
-    \draw[thick] (0.2, 4.4) -- (2.2, 4.4) .. controls (2.8, 4.4) and (3.1, 4.3) .. (3.5, 4.2);
+    \draw[thick] (0.2, 4.4) -- (2.2, 4.4) .. controls (2.8, 4.4) and (3.1, 4.3) .. (4.0, 4.2);
     \node[left, font=\footnotesize] at (0.2, 4.4) {$E_C$};
 
     % Ev
-    \draw[thick] (0.2, 3.2) -- (2.2, 3.2) .. controls (2.8, 3.2) and (3.1, 3.1) .. (3.5, 3.0);
+    \draw[thick] (0.2, 3.2) -- (2.2, 3.2) .. controls (2.8, 3.2) and (3.1, 3.1) .. (4.0, 3.0);
     \node[left, font=\footnotesize] at (0.2, 3.2) {$E_V$};
 
     % --- 2. ÓXIDO DE COMPUERTA (Lector, inclinación suave) ---
-    \draw[oxide] (3.5, 0.2) -- (5.0, 0.8) -- (5.0, 6.2) -- (3.5, 5.6) -- cycle;
-    \node[align=center, font=\footnotesize\bfseries] at (4.25, 8.2) {Gate oxide};
-    \node[font=\footnotesize] at (4.25, 6.3) {$E_C$};
-    \node[font=\footnotesize] at (4.25, 0.9) {$E_V$};
+    \draw[oxide] (4.0, 0.2) -- (5.0, 0.8) -- (5.0, 6.2) -- (4.0, 5.6) -- cycle;
+    \node[align=center, font=\footnotesize\bfseries] at (4.5, 8.2) {Gate oxide};
+    \node[font=\footnotesize] at (4.5, 6.3) {$E_C$};
+    \node[font=\footnotesize] at (4.5, 0.9) {$E_V$};
 
     % --- 3. FLOATING GATE COMÚN (Centro, Metal: nivel en y = 3.8) ---
     \fill[metal] (5.0, 0.8) rectangle (7.0, 3.8);
@@ -253,8 +253,8 @@ donde $E_{to}$ es el campo eléctrico en el óxido de túnel, y $A$ y $B$ son co
 ]
 
     % --- COORDENADAS EN EJE X ---
-    % Sustrato Lector:   0.0 a 3.5  (V = 0)
-    % Óxido de Lector:   3.5 a 5.0  (más grueso, mayor inclinación por carga negativa en FG)
+    % Sustrato Lector:   0.0 a 4.0  (V = 0)
+    % Óxido de Lector:   4.0 a 5.0  (mayor inclinación por carga negativa en FG)
     % Floating Gate:     5.0 a 7.0  (metal, cargado con e- -> sube a y = 4.9)
     % Óxido de Túnel:    7.0 a 8.0  (delgado, barrera trapezoidal -> frena túnel)
     % Sustrato Inyector: 8.0 a 11.5 (V < 0 aún aplicado -> Ec en 6.2)
@@ -263,18 +263,18 @@ donde $E_{to}$ es el campo eléctrico en el óxido de túnel, y $A$ y $B$ son co
     \node[align=center, font=\footnotesize\bfseries] at (1.5, 8.2) {Lector};
     
     % Ec (curvatura algo más pronunciada hacia arriba por el potencial negativo acumulado en el FG)
-    \draw[thick] (0.2, 4.4) -- (2.2, 4.4) .. controls (2.8, 4.4) and (3.1, 4.6) .. (3.5, 4.8);
+    \draw[thick] (0.2, 4.4) -- (2.2, 4.4) .. controls (2.8, 4.4) and (3.1, 4.6) .. (4.0, 4.8);
     \node[left, font=\footnotesize] at (0.2, 4.4) {$E_C$};
 
     % Ev
-    \draw[thick] (0.2, 3.2) -- (2.2, 3.2) .. controls (2.8, 3.2) and (3.1, 3.4) .. (3.5, 3.6);
+    \draw[thick] (0.2, 3.2) -- (2.2, 3.2) .. controls (2.8, 3.2) and (3.1, 3.4) .. (4.0, 3.6);
     \node[left, font=\footnotesize] at (0.2, 3.2) {$E_V$};
 
     % --- 2. ÓXIDO DE COMPUERTA (Lector, mayor inclinación) ---
-    \draw[oxide] (3.5, 0.2) -- (5.0, 1.3) -- (5.0, 6.7) -- (3.5, 5.6) -- cycle;
-    \node[align=center, font=\footnotesize\bfseries] at (4.25, 8.2) {Gate oxide};
-    \node[font=\footnotesize] at (4.25, 6.5) {$E_C$};
-    \node[font=\footnotesize] at (4.25, 1.1) {$E_V$};
+    \draw[oxide] (4.0, 0.2) -- (5.0, 1.3) -- (5.0, 6.7) -- (4.0, 5.6) -- cycle;
+    \node[align=center, font=\footnotesize\bfseries] at (4.5, 8.2) {Gate oxide};
+    \node[font=\footnotesize] at (4.5, 6.5) {$E_C$};
+    \node[font=\footnotesize] at (4.5, 1.1) {$E_V$};
 
     % --- 3. FLOATING GATE COMÚN (Centro, Metal cargado: sube de 3.8 a 4.9) ---
     \fill[metal] (5.0, 1.3) rectangle (7.0, 4.9);
@@ -304,12 +304,11 @@ donde $E_{to}$ es el campo eléctrico en el óxido de túnel, y $A$ y $B$ son co
     \caption{Diagrama de bandas de la estructura con tensión aplicada luego de la inyeccion}
     \label{tikz:postfn}
 \end{figure}
-Como el FG está aislado, la carga inyectada se acumula y genera una tensión $V_{FG}$ que apantalla el campo aplicado $E_{to}$. La corriente de FN cae de forma exponencial a medida que el FG se carga y tiende a saturar, de manera análoga a la carga de un capacitor (Sección \ref{sec:pulsos}).
-% TODO: cuando esté la curva de inyección (I_D vs número de pulsos), referenciarla acá. Este mecanismo permite llevar el sensor a un nivel de carga que maximice la sensibilidad, irradiarlo y volver a cargarlo en ciclos sucesivos.
+Como el FG está aislado, la carga inyectada se acumula y genera una tensión $V_{FG}$ que apantalla el campo aplicado $E_{to}$. La corriente de FN cae de forma exponencial a medida que el FG se carga y tiende a saturar, de manera análoga a la carga de un capacitor como se ve en la Figura \ref{fig:carga_cap}.
 
-Los dispositivos de este trabajo no tienen Control Gate porque su acople capacitivo reduce la sensibilidad a la radiación (Sección \ref{sec:modelo_cap}). Su arquitectura se detalla en el Capítulo \ref{cap:dispositivos}, pero en esencia consiste en un transistor MOSFET de canal P, el lector, y un inyector que comparten un único FG, fabricados sobre un sustrato tipo P con pozos NWELL. En tres de los cuatro dispositivos estudiados (los PFGIW) el inyector es también un PMOS dentro de un NWELL; en el cuarto (PFGIP2) es una placa de poly2 sobre el FG, y el túnel ocurre a través del óxido de interpoly (Sección \ref{sec:proceso}). %NUEVO (corrección)
+Los dispositivos de este trabajo no tienen Control Gate porque su acople capacitivo reduce la sensibilidad a la radiación (Sección \ref{sec:modelo_cap}). Su arquitectura se detalla en el Capítulo \ref{cap:dispositivos}, pero en esencia consiste en un transistor MOSFET de canal P, el lector, y un inyector que comparten un único FG, fabricados sobre un sustrato tipo P con pozos NWELL. En tres de los cuatro dispositivos estudiados (los PFGIW) el inyector es también un PMOS dentro de un NWELL; en el cuarto (PFGIP2) es una placa de poly2 sobre el FG, y el túnel ocurre a través del óxido de interpoly (Sección \ref{sec:proceso}).
 En el inyector de NWELL valen los mismos diagramas de bandas, pero los electrones se inyectan aplicando un pulso negativo al contacto del pozo NWELL (junto con su Drain y Source), manteniendo los terminales del lector a referencia y dejando el sustrato P flotante para evitar la conducción de junturas parásitas. De este modo, la corriente de FN atraviesa el óxido del inyector directamente hacia el FG.
-Los espesores de los óxidos involucrados se resumen en el Cuadro \ref{tab:proceso}. %NUEVO
+Los espesores de los óxidos involucrados se resumen en el Tabla \ref{tab:proceso}.
 
 En óxidos muy delgados (de pocos nanómetros) domina el túnel directo, pero no es relevante en estos dispositivos por el espesor de sus óxidos.
 
@@ -329,7 +328,7 @@ Los objetivos específicos son:
     \item Estudiar la evolución temporal de los dispositivos cargados e irradiados con una fuente beta de $^{90}$Sr.
     \item Calcular la sensibilidad normalizada (en mV/Gy) y sin normalizar (en $\mu$A/Gy) de los dispositivos.
     \item Caracterizar el coeficiente térmico de la corriente ($\alpha_I$) para distintos niveles de carga del Floating Gate.
-    \item Medir el ruido eléctrico de la corriente de lectura en distintos niveles de carga y traducirlo, junto con el coeficiente térmico, a un error equivalente en dosis. %NUEVO
+    \item Medir el ruido eléctrico de la corriente de lectura en distintos niveles de carga y traducirlo, junto con el coeficiente térmico, a un error equivalente en dosis.
 \end{itemize}
 
 El Capítulo 2 describe los dispositivos estudiados junto con su modelo capacitivo y teórico de sensibilidad. El Capítulo 3 detalla los bancos de medición y los protocolos experimentales. El Capítulo 4 presenta y discute los resultados, y el Capítulo 5 reúne las conclusiones y el trabajo futuro.
