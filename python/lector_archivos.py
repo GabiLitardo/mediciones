@@ -62,6 +62,32 @@ def cargar_medicion_ruido(disp, corr, es_larga, es_fox=False, die="DIE4"):
     mediciones = matchear_archivos(nombre, tipo_medicion="ruido")
     return mediciones[0] if mediciones else None
 
+def cargar_medicion_ruido_tanda2(
+    disp,
+    corr,
+    die,
+    postrad,
+    medicion=1
+):
+    nombre = (
+        f"MOSISV72M_{die}_{disp}_VD=-5_RUIDO"
+        f"_postrad{postrad}"
+        f"_Id={corr:g}uA"
+        f"_VG=*V"
+        f"_M{medicion}_tanda2.txt"
+    )
+
+    datos = matchear_archivos(
+        nombre,
+        tipo_medicion="ruido"
+    )
+
+    if len(datos) > 1:
+        st.warning(f"Más de un archivo coincide con {nombre}")
+        return None
+
+    return datos[0] if datos else None
+
 def _obtener_version_m(path):
     if "_M" in path.stem:
         texto_version = path.stem.rsplit("_M", 1)[1]
@@ -98,4 +124,31 @@ def cargar_medicion_temperatura(disp, corr, temp, es_fox=False, die="DIE4", es_s
                 mediciones = matchear_archivos(archivo_reciente.as_posix(), tipo_medicion="temperatura")
                 return mediciones[0] if mediciones else None
                 
+    return None
+
+def cargar_medicion_horneado(
+    disp,
+    etapa,
+    temp,
+    dt,
+    step=100,
+    die="DIE19",
+    medicion=1,
+    postrad=32
+):
+    nombre = (
+        f"MOSISV72M_{die}_{disp}_IV_VD=5V_"
+        f"postrad{postrad}_B{etapa:02d}_"
+        f"T{temp}C_dt{dt}s_"
+        f"step{step}mV_M{medicion}.ri"
+    )
+
+    datos = matchear_archivos(
+        nombre,
+        tipo_medicion="iv"
+    )
+
+    if datos:
+        return datos[0]
+
     return None

@@ -6,14 +6,14 @@ import proc_evo
 import proc_sens
 import proc_ruido
 import proc_temp
-
+import proc_horneado
 
 def render_FOXFET (template):
     st.title("Resumen mediciones Chaves-Litardo")
 
     opcion = st.sidebar.radio(
         "Seleccionar Análisis",
-        ["Evolución temporal", "Sensibilidad", "Ruido", "Temperatura", "Resumen"]
+        ["Evolución temporal", "Sensibilidad", "Ruido", "Temperatura", "Horneado", "Resumen"]
     )
     DISPOS = ["FFC1", "FFC2", "FFC3", "FFL", "FFS"]
     CORRIENTES = [0.1, 1, 10, 100]
@@ -125,65 +125,149 @@ def render_FOXFET (template):
         st.markdown("---")
         st.header("Análisis de Ruido")
 
-        restar_deriva = st.checkbox("Restar deriva térmica para visualizar el ruido?", value=True)
-        logx = st.checkbox("Escala logarítmica en eje x?", value=False)
-        die = st.selectbox("Seleccionar DIE", options=["DIE4", "DIE19"])
-
-        ruido_corto = proc_ruido.obtener_analisis_ruido_completo(
-            DISPOS, CORRIENTES, es_larga=False, restar_deriva=restar_deriva, es_fox=True, die=die
+        tanda = st.selectbox(
+            "Seleccionar tanda de medición",
+            options=["tanda1", "tanda2"],
+            index=1,
+            key="tanda_ruido"
         )
 
+        die = st.selectbox(
+            "Seleccionar DIE",
+            options=["DIE4", "DIE19"],
+            key="die_ruido"
+        )
+
+        if tanda == "tanda2":
+
+            postrad = st.selectbox(
+                "Seleccionar postrad",
+                options=[8, 16, 24, 32],
+                key="postrad_ruido"
+            )
+
+            # Solo DIE19 postrad8 tiene dos repeticiones
+            opciones_m = (
+                [1, 2]
+                if die == "DIE19" and postrad == 8
+                else [1]
+            )
+
+            medicion = st.selectbox(
+                "Seleccionar medición",
+                options=opciones_m,
+                format_func=lambda m: f"M{m}",
+                key="medicion_ruido"
+            )
+
+            dispositivos = ["FFC2"]
+            corrientes_disponibles = [10, 100]
+
+        else:
+
+            postrad = None
+            medicion = 1
+            dispositivos = DISPOS
+            corrientes_disponibles = CORRIENTES
+
+        corrientes_ruido = st.multiselect(
+            "Corrientes de polarización [µA]",
+            options=corrientes_disponibles,
+            default=corrientes_disponibles,
+            key=f"corrientes_ruido_{tanda}"
+        )
+
+        restar_deriva = st.checkbox(
+            "Restar deriva térmica para visualizar el ruido?",
+            value=True
+        )
+
+        logx = st.checkbox(
+            "Escala logarítmica en eje x?",
+            value=False
+        )
+
+        ruido_corto = proc_ruido.obtener_analisis_ruido_completo(
+            lista_dispositivos=dispositivos,
+            corrientes_normalizadas=corrientes_ruido,
+            es_larga=False,
+            restar_deriva=restar_deriva,
+            es_fox=True,
+            die=die,
+            tanda=tanda,
+            postrad=postrad,
+            medicion=medicion
+        )
+
+        if not ruido_corto["evos"]:
+            st.warning("No hay mediciones disponibles para esta selección.")
+            return
+
+        # 1. Desvío estándar del ruido
         graficos.graficar_curvas(
-            "Desvío estándar del ruido neto vs Corriente de polarización",
+            titulo=f"Desvío estándar del ruido - {die}",
             dict_datos=ruido_corto["std_ruido"],
-            xlabel=r"$\text{Corriente de polarización }I_D\text{ [}\mu \text{A]}$",
-            ylabel="Desvío de Ruido [µV]", 
-            modo='markers',
+            xlabel="Corriente nominal de polarización [µA]",
+            ylabel="Desvío estándar [µV]",
+            modo="markers",
             logx=True,
             template=template
         )
+
+        # 2. Evolución temporal del ruido
         graficos.graficar_curvas(
-            "Tensión vs tiempo a corto plazo",
+            titulo="Tensión vs tiempo a corto plazo",
             dict_datos=ruido_corto["evos"],
             xlabel="Tiempo [s]",
-            ylabel=r"$\text{Tensión de Ruido Neto [mV]}$",
-            modo='markers',
+            ylabel=(
+                "Tensión de ruido neto [mV]"
+                if restar_deriva
+                else "Tensión equivalente [mV]"
+            ),
+            modo="markers",
             logx=logx,
             template=template
         )
+
+        # 3. Histograma
         graficos.graficar_histograma_ruido(
-            "Distribución del Ruido Neto a corto plazo",
+            "Distribución del ruido a corto plazo",
             dict_datos=ruido_corto["evos"],
             template=template
         )
 
+        # 4. Densidad espectral de potencia
         graficos.graficar_curvas(
-            "Densidad Espectral de Potencia (PSD) - Corto Plazo",
+            titulo="Densidad Espectral de Potencia (PSD)",
             dict_datos=ruido_corto["psd"],
             xlabel="Frecuencia [Hz]",
             ylabel=r"$\text{PSD [mV}^2/\text{Hz]}$",
-            modo='lines',
+            modo="lines",
             logx=True,
             logy=True,
             template=template
         )
 
+        # 5. Evolución de temperatura
         graficos.graficar_curvas(
-            "Evolución de Temperatura vs Tiempo durante medición de ruido",
+            titulo="Evolución de temperatura durante la medición de ruido",
             dict_datos=ruido_corto["evos_temp"],
             xlabel="Tiempo [s]",
             ylabel="Temperatura [°C]",
-            modo='markers',
+            modo="markers",
             template=template
         )
+
+        # 6. Tensión vs temperatura
         graficos.graficar_curvas(
-            "Tensión vs Temperatura durante medición de ruido",
+            titulo="Tensión vs temperatura durante la medición de ruido",
             dict_datos=ruido_corto["i_vs_t"],
             xlabel="Temperatura [°C]",
-            ylabel=r"$\text{Tensión }V_{GS} \text{ [mV]}$",
-            modo='markers',
+            ylabel=r"$V_{GS}\text{ [mV]}$",
+            modo="markers",
             template=template
         )
+
     # =====================================================================
     # SECCIÓN 4: TEMPERATURA
     # =====================================================================
@@ -450,7 +534,105 @@ def render_FOXFET (template):
             st.info("No hay datos disponibles para normalizar.")
 
     # =====================================================================
-    # SECCIÓN 5: RESUMEN
+    # SECCIÓN: HORNEADO
+    # =====================================================================
+    elif opcion == "Horneado":
+
+        st.markdown("---")
+        st.header("Análisis de horneado")
+
+        die = st.selectbox(
+            "Seleccionar DIE",
+            options=["DIE4", "DIE19"],
+            index=1,
+            key="die_horneado"
+        )
+
+        dispositivos = st.multiselect(
+            "Seleccionar dispositivos",
+            options=DISPOS,
+            default=["FFC1"],
+            key="disp_horneado"
+        )
+
+        step = st.selectbox(
+            "Paso de tensión [mV]",
+            options=[100, 500],
+            index=0,
+            key="step_horneado"
+        )
+
+        corrientes = st.multiselect(
+            "Corrientes de polarización [µA]",
+            options=CORRIENTES,
+            default=[10],
+            key="corr_horneado"
+        )
+
+        semilog = st.checkbox(
+            "Escala semilogarítmica",
+            value=True,
+            key="semilog_horneado"
+        )
+
+        en_tiempo = st.checkbox(
+            "Graficar en función del tiempo acumulado",
+            value=False,
+            key="tiempo_horneado"
+        )
+
+        datos_horneado = proc_horneado.obtener_datos_horneado(
+            lista_dispositivos=dispositivos,
+            corrientes=corrientes,
+            die=die,
+            step=step,
+            medicion=1,
+            en_tiempo=en_tiempo
+        )
+
+        # Gráfico 1: Curvas de transferencia
+
+        st.subheader("Curvas de transferencia")
+
+        if datos_horneado["curvas_iv"]:
+
+            graficos.graficar_curvas(
+                titulo=f"Curvas de transferencia - Horneado - {die}",
+                dict_datos=datos_horneado["curvas_iv"],
+                xlabel=r"$V_{GS}\text{ [V]}$",
+                ylabel=r"$|I_D|\text{ [}\mu\text{A]}$",
+                modo="lines",
+                logy=semilog,
+                template=template
+            )
+
+        else:
+            st.info("No hay curvas disponibles.")
+
+        # Gráfico 2: Evolución de VGS
+
+        st.subheader("Evolución durante el horneado")
+
+        if datos_horneado["evolucion_vgs"]:
+
+            graficos.graficar_curvas(
+                titulo=f"Evolución de VGS - Horneado - {die}",
+                dict_datos=datos_horneado["evolucion_vgs"],
+                xlabel=(
+                    "Tiempo acumulado de horneado [min]"
+                    if en_tiempo
+                    else "Etapa de horneado"
+                ),
+                ylabel=r"$V_{GS}\text{ [V]}$",
+                modo="markers+lines",
+                template=template
+            )
+
+        else:
+            st.info("No hay datos disponibles para interpolar.")
+
+    # =====================================================================
+    # SECCIÓN 6: RESUMEN
     # =====================================================================
     elif opcion == "Resumen":
         st.markdown("---")
