@@ -1,0 +1,42 @@
+
+name: Actualizar índice de mediciones
+
+on:
+  push:
+    paths-ignore:
+      - 'indice.json'
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar_indice:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Actualizar índice
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          python python/actualizar_indice.py
+
+      - name: Guardar índice
+        run: |
+          if git diff --quiet -- indice.json; then
+            echo "El índice ya está actualizado."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+            git add indice.json
+            git commit -m "Actualizar índice de mediciones"
+            git push
+          fi
