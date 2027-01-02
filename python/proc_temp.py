@@ -90,6 +90,7 @@ def obtener_analisis_temperatura_v2(lista_dispositivos, lista_temperaturas, die=
     alpha_vs_i = {}
     vgs_vs_t_fijo = {}
     alpha_corrientes_fijas = {}
+    intersecciones = {}
 
     CORRIENTES_TEST_UA = [0.1, 1.0, 10.0, 100.0]
 
@@ -115,6 +116,11 @@ def obtener_analisis_temperatura_v2(lista_dispositivos, lista_temperaturas, die=
 
         if len(curvas_por_temp) >= 2:
             temps_disponibles = np.array(sorted(curvas_por_temp.keys()))
+
+            if not es_std:
+                intersecciones[disp] = calcular_intersecciones(
+                    curvas_por_temp
+                )        
 
             if es_std:
                 # =========================================================
@@ -217,7 +223,8 @@ def obtener_analisis_temperatura_v2(lista_dispositivos, lista_temperaturas, die=
         "alpha_vs_vgs": alpha_vs_vgs,
         "alpha_vs_i": alpha_vs_i,
         "vgs_vs_t_fijo": vgs_vs_t_fijo,
-        "alpha_corrientes_fijas": alpha_corrientes_fijas
+        "alpha_corrientes_fijas": alpha_corrientes_fijas,
+        "intersecciones": intersecciones
     }
 
 
@@ -395,3 +402,79 @@ def obtener_evolucion_ztc(
 
     return resultado
 
+def calcular_intersecciones(curvas_por_temp):
+    from itertools import combinations
+
+    resultados = []
+
+    for t1, t2 in combinations(sorted(curvas_por_temp), 2):
+
+        v1 = curvas_por_temp[t1]["vgs"]
+        i1 = curvas_por_temp[t1]["id"]
+
+        v2 = curvas_por_temp[t2]["vgs"]
+        i2 = curvas_por_temp[t2]["id"]
+
+        # Rango común de tensión
+        v_min = max(v1.min(), v2.min())
+        v_max = min(v1.max(), v2.max())
+
+        cruces = []
+
+        if v_min < v_max:
+
+            # Grilla común con los puntos originales
+            v_base = np.union1d(v1, v2)
+            v_base = v_base[
+                (v_base >= v_min) & (v_base <= v_max)
+            ]
+
+            # Interpolación de ambas curvas
+            id1 = np.interp(v_base, v1, i1)
+            id2 = np.interp(v_base, v2, i2)
+
+            diferencia = id1 - id2
+
+            for k in range(len(v_base) - 1):
+
+                d1 = diferencia[k]
+                d2 = diferencia[k + 1]
+
+                if d1 == 0 and d2 != 0:
+                    v_cruce = v_base[k]
+
+                elif d1 * d2 < 0:
+                    v_cruce = (
+                        v_base[k]
+                        - d1 * (v_base[k+1] - v_base[k])
+                        / (d2 - d1)
+                    )
+
+                else:
+                    continue
+
+                i_cruce = np.interp(v_cruce, v1, i1)
+
+                if abs(i_cruce) < 1:
+                    continue                
+
+                cruces.append({
+                    "VGS [V]": float(v_cruce),
+                    "ID [µA]": float(i_cruce)
+                })
+
+            if len(diferencia) > 1:
+                if diferencia[-1] == 0 and diferencia[-2] != 0:
+                    cruces.append({
+                        "VGS [V]": float(v_base[-1]),
+                        "ID [µA]": float(id1[-1])
+                    })
+
+        resultados.append({
+            "T1": t1,
+            "T2": t2,
+            "cantidad_cruces": len(cruces),
+            "cruces": cruces
+        })
+
+    return resultados

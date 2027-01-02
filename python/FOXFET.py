@@ -7,6 +7,7 @@ import proc_sens
 import proc_ruido
 import proc_temp
 import proc_horneado
+import plotly.graph_objects as go
 
 def render_FOXFET (template):
     st.title("Resumen mediciones Chaves-Litardo")
@@ -182,6 +183,14 @@ def render_FOXFET (template):
             value=True
         )
 
+        grado_polinomio = st.slider(
+            "Grado del polinomio de temperatura",
+            min_value=1,
+            max_value=9,
+            value=9,
+            step=1
+        )        
+
         logx = st.checkbox(
             "Escala logarítmica en eje x?",
             value=False
@@ -196,7 +205,8 @@ def render_FOXFET (template):
             die=die,
             tanda=tanda,
             postrad=postrad,
-            medicion=medicion
+            medicion=medicion,
+            grado_polinomio=grado_polinomio
         )
 
         if not ruido_corto["evos"]:
@@ -374,8 +384,130 @@ def render_FOXFET (template):
             modo="lines",
             template=template,
             logy=semilog_iv
-        )       
+        )
+        
+        st.subheader("Intersecciones entre curvas de transferencia")
 
+        disp_intersecciones = st.selectbox(
+            "Seleccionar dispositivo",
+            options=DISPOS,
+            index=1,
+            key="disp_intersecciones"
+        )
+
+        resultados = datos_temp_fox["intersecciones"].get(
+            disp_intersecciones, []
+        )
+
+        filas = []
+
+        for par in resultados:
+
+            if par["cantidad_cruces"] == 0:
+
+                filas.append({
+                    "T1 [°C]": par["T1"],
+                    "T2 [°C]": par["T2"],
+                    "VGS [V]": None,
+                    "ID [µA]": None,
+                    "Cantidad de cruces": 0
+                })
+
+            else:
+
+                for cruce in par["cruces"]:
+
+                    filas.append({
+                        "T1 [°C]": par["T1"],
+                        "T2 [°C]": par["T2"],
+                        "VGS [V]": cruce["VGS [V]"],
+                        "ID [µA]": cruce["ID [µA]"],
+                        "Cantidad de cruces": par["cantidad_cruces"]
+                    })
+
+        st.dataframe(filas)               
+
+        st.subheader("Evolución de las intersecciones")
+
+        fechas_intersecciones = {
+            0: "2026-08-28",
+            1: "2026-09-18",
+            2: "2026-10-02",
+            3: "2026-10-09",
+            4: "2026-12-04"
+        }
+
+        datos_intersecciones_evo = {}
+
+        for pr, fecha_pr in fechas_intersecciones.items():
+
+            datos_pr = proc_temp.obtener_analisis_temperatura_v2(
+                [disp_intersecciones],
+                TEMPERATURAS,
+                die=die,
+                es_std=False,
+                fecha=fecha_pr,
+                medicion=medicion
+            )
+
+            pares = datos_pr["intersecciones"].get(
+                disp_intersecciones, []
+            )
+
+            for par in pares:
+
+                nombre = f"{par['T1']} - {par['T2']} °C"
+
+                if nombre not in datos_intersecciones_evo:
+                    datos_intersecciones_evo[nombre] = {
+                        "x": [],
+                        "y": []
+                    }
+
+                for cruce in par["cruces"]:
+
+                    corriente = abs(cruce["ID [µA]"])
+
+                    # Descartar cruces a muy baja corriente
+                    if corriente < 1:
+                        continue
+
+                    datos_intersecciones_evo[nombre]["x"].append(pr)
+                    datos_intersecciones_evo[nombre]["y"].append(
+                        corriente
+                    )
+
+        pares_disponibles = list(datos_intersecciones_evo.keys())
+
+        pares_seleccionados = st.multiselect(
+            "Seleccionar pares de temperaturas",
+            options=pares_disponibles,
+            default=pares_disponibles,
+            key="pares_intersecciones_evo"
+        )
+
+        logy_intersecciones = st.checkbox(
+            "Escala logarítmica de corriente",
+            value=True,
+            key="logy_intersecciones_evo"
+        )
+
+        datos_filtrados = {
+            par: datos_intersecciones_evo[par]
+            for par in pares_seleccionados
+        }
+
+        if datos_filtrados:
+
+            graficos.graficar_curvas(
+                titulo=f"Evolución de intersecciones - {disp_intersecciones} - {die}",
+                dict_datos=datos_filtrados,
+                xlabel="Postrad",
+                ylabel="Corriente de intersección [µA]",
+                modo="markers",
+                logy=logy_intersecciones,
+                template=template
+            )
 
         graficos.graficar_curvas(
             titulo=r"$\text{Verificación de Linealidad: }V_{GS}\text{ vs Temperatura (a }I_D\text{ fija)}$",
@@ -447,32 +579,127 @@ def render_FOXFET (template):
         st.markdown("---")
         st.subheader("Evolución del ZTC")
 
-        en_dosis_ztc = st.checkbox(
-            "Graficar ZTC en función de dosis acumulada?",
-            value=False,
-            key="dosis_ztc"
+        disp_ztc = st.selectbox(
+            "Seleccionar dispositivo",
+            options=DISPOS,
+            index=1,
+            key="disp_ztc"
         )
 
-        datos_ztc = proc_temp.obtener_evolucion_ztc(
-            lista_dispositivos=DISPOS,
-            lista_temperaturas=TEMPERATURAS,
-            postrad_por_fecha=postrad_por_fecha,
-            die=die,
-            en_dosis=en_dosis_ztc
+        logy_ztc = st.checkbox(
+            "Escala logarítmica del ZTC",
+            value=True,
+            key="logy_ztc"
         )
 
-        if datos_ztc:
-            graficos.graficar_curvas(
-                titulo=f"Evolución del ZTC - {die}",
-                dict_datos=datos_ztc,
-                xlabel="Dosis acumulada [Gy]" if en_dosis_ztc
-                       else "Tiempo de irradiación [min]",
-                ylabel=r"$I_{ZTC}\text{ [}\mu\text{A]}$",
-                modo="markers",
-                template=template
+        fig_ztc = go.Figure()
+
+        x_cruces = []
+        y_cruces = []
+        etiquetas_cruces = []
+
+        x_ztc = []
+        y_ztc = []
+
+        for pr, fecha_pr in fechas_intersecciones.items():
+
+            datos_pr = proc_temp.obtener_analisis_temperatura_v2(
+                [disp_ztc],
+                TEMPERATURAS,
+                die=die,
+                es_std=False,
+                fecha=fecha_pr,
+                medicion=medicion
             )
-        else:
-            st.info("No se encontraron cruces por cero únicos.")
+
+            # Intersecciones individuales
+            pares = datos_pr["intersecciones"].get(
+                disp_ztc, []
+            )
+
+            for par in pares:
+
+                for cruce in par["cruces"]:
+
+                    corriente = abs(cruce["ID [µA]"])
+
+                    if corriente < 1:
+                        continue
+
+                    x_cruces.append(pr)
+                    y_cruces.append(corriente)
+
+                    etiquetas_cruces.append(
+                        f"{par['T1']} - {par['T2']} °C"
+                    )
+
+            # ZTC mediante coeficiente térmico
+            curvas_alpha = datos_pr["alpha_vs_i"]
+
+            if disp_ztc in curvas_alpha:
+
+                x_alpha = np.array(curvas_alpha[disp_ztc]["x"])
+                y_alpha = np.array(curvas_alpha[disp_ztc]["y"])
+
+                mascara = np.abs(x_alpha) >= 1
+
+                i_ztc = proc_temp.calcular_ztc(
+                    x_alpha[mascara],
+                    y_alpha[mascara]
+                )
+
+                if i_ztc is not None:
+                    x_ztc.append(pr)
+                    y_ztc.append(i_ztc)
+
+        # Intersecciones individuales
+        fig_ztc.add_trace(go.Scatter(
+            x=x_cruces,
+            y=y_cruces,
+            mode="markers",
+            name="Intersecciones individuales",
+            text=etiquetas_cruces,
+            marker=dict(
+                color="gray",
+                size=7,
+                opacity=0.65
+            ),
+            hovertemplate=(
+                "%{text}<br>"
+                "Postrad: %{x}<br>"
+                "ID: %{y:.2f} µA"
+                "<extra></extra>"
+            )
+        ))
+
+        # ZTC calculado
+        fig_ztc.add_trace(go.Scatter(
+            x=x_ztc,
+            y=y_ztc,
+            mode="markers",
+            name="ZTC por coeficiente térmico",
+            marker=dict(
+                color="#636EFA",
+                size=12,
+                symbol="diamond"
+            )
+        ))
+
+        fig_ztc.update_layout(
+            title=f"Evolución del ZTC - {disp_ztc} - {die}",
+            xaxis_title="Postrad",
+            yaxis_title="Corriente [µA]",
+            template=template,
+            xaxis=dict(dtick=1),
+            yaxis=dict(
+                type="log" if logy_ztc else "linear"
+            )
+        )
+
+        st.plotly_chart(
+            fig_ztc,
+            use_container_width=True
+        )
 
         st.markdown("---")
         st.subheader("Comparación térmica entre campañas")
