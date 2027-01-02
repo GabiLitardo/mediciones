@@ -56,7 +56,8 @@ def obtener_analisis_ruido_completo(
     die="DIE4",
     tanda="tanda1",
     postrad=None,
-    medicion=1
+    medicion=1,
+    solo_crudos=False 
 ):
 
     evos = {}
@@ -64,6 +65,7 @@ def obtener_analisis_ruido_completo(
     i_vs_t = {}
     std_ruido = {}
     psd = {}
+    evos_crudos = {}
 
     for disp in lista_dispositivos:
 
@@ -198,6 +200,17 @@ def obtener_analisis_ruido_completo(
                 # Floating gate: corriente en uA
                 magnitud_y = corriente_uA
 
+            # Datos crudos centrados respecto de su media
+            tag = f"{disp} @ {corr} uA"
+
+            evos_crudos[tag] = {
+                "x": tiempo_s - tiempo_s[0],
+                "y": magnitud_y - np.mean(magnitud_y)
+            }
+
+            if solo_crudos:
+                continue
+
             # Ajuste polinómico de temperatura
             coefs_T = np.polyfit(
                 tiempo_s,
@@ -253,12 +266,13 @@ def obtener_analisis_ruido_completo(
             # 3. Variable vs temperatura
             i_vs_t[tag] = {
                 "x": temperatura_C,
-                "y": magnitud_y
+                "y": magnitud_y,
+                "tiempo": tiempo_s
             }
 
             i_vs_t[tag_fit] = {
                 "x": temperatura_fit_C,
-                "y": y_fit
+                "y": y_fit,  
             }
 
             # 4. Densidad espectral de potencia
@@ -296,5 +310,50 @@ def obtener_analisis_ruido_completo(
         "evos_temp": evos_temp,
         "i_vs_t": i_vs_t,
         "std_ruido": std_ruido,
-        "psd": psd
+        "psd": psd,
+        "evos_crudos": evos_crudos
     }
+
+
+def obtener_comparacion_ruido_crudo(die="DIE4"):
+
+    comparacion = {
+        10: {},
+        100: {}
+    }
+
+    for postrad in [8, 16, 24, 32]:
+
+        mediciones = (
+            [1, 2]
+            if die == "DIE19" and postrad == 8
+            else [1]
+        )
+
+        for medicion in mediciones:
+
+            datos = obtener_analisis_ruido_completo(
+                lista_dispositivos=["FFC2"],
+                corrientes_normalizadas=[10, 100],
+                es_fox=True,
+                die=die,
+                tanda="tanda2",
+                postrad=postrad,
+                medicion=medicion,
+                solo_crudos=True
+            )
+
+            for corr in [10, 100]:
+
+                clave = f"FFC2 @ {corr} uA"
+
+                if clave not in datos["evos_crudos"]:
+                    continue
+
+                etiqueta = f"Postrad {postrad} - M{medicion}"
+
+                comparacion[corr][etiqueta] = (
+                    datos["evos_crudos"][clave]
+                )
+
+    return comparacion

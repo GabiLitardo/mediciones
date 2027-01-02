@@ -58,6 +58,7 @@ def graficar_relacion_normalizada(titulo, datos_numerador, datos_sensibilidad, y
 
 def graficar_curvas(titulo, dict_datos, xlabel, ylabel, modo='markers+lines', logx=False, logy=False, template="plotly_dark"):
     fig = go.Figure()
+
     for etiqueta, serie in dict_datos.items():
         nombre_str = str(etiqueta)
         es_fit = "(Fit" in nombre_str
@@ -71,15 +72,30 @@ def graficar_curvas(titulo, dict_datos, xlabel, ylabel, modo='markers+lines', lo
             .strip()
         )
 
+        # Información adicional al pasar el mouse
+        hover_kwargs = {}
+
+        if "tiempo" in serie:
+            hover_kwargs = dict(
+                customdata=serie["tiempo"],
+                hovertemplate=(
+                    "Temperatura: %{x:.4f} °C<br>"
+                    "Tensión: %{y:.3f} mV<br>"
+                    "Tiempo: %{customdata:.2f} s"
+                    "<extra>%{fullData.name}</extra>"
+                )
+            )
+
         fig.add_trace(go.Scatter(
-            x=serie["x"], 
-            y=serie["y"], 
-            mode=modo_real, 
+            x=serie["x"],
+            y=serie["y"],
+            mode=modo_real,
             name=grupo_base,
             legendgroup=grupo_base,
-            showlegend=not es_fit
+            showlegend=not es_fit,
+            **hover_kwargs
         ))
-            
+
     _renderizar_grafico(
         fig, titulo,
         xaxis_kwargs=dict(title=xlabel, type="log" if logx else "-"),

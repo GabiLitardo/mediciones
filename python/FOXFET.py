@@ -271,6 +271,43 @@ def render_FOXFET (template):
     # =====================================================================
     # SECCIÓN 4: TEMPERATURA
     # =====================================================================
+
+
+        # 7. Comparación de ruido entre irradiaciones
+        if tanda == "tanda2":
+
+            st.markdown("---")
+            st.subheader("Comparación del ruido entre irradiaciones")
+
+            datos_comparacion = (
+                proc_ruido.obtener_comparacion_ruido_crudo(
+                    die=die
+                )
+            )
+
+            for corr in [10, 100]:
+
+                if datos_comparacion[corr]:
+
+                    graficos.graficar_curvas(
+                        titulo=(
+                            f"Comparación de ruido crudo - "
+                            f"{die} - FFC2 @ {corr} µA"
+                        ),
+                        dict_datos=datos_comparacion[corr],
+                        xlabel="Tiempo desde inicio del recorte [s]",
+                        ylabel="ΔVGS [mV]",
+                        modo="markers",
+                        template=template
+                    )
+
+                else:
+
+                    st.info(
+                        f"No hay datos disponibles para {corr} µA."
+                    )
+
+
     elif opcion == "Temperatura":
         st.markdown("---")
         st.header("Análisis de Coeficiente Térmico")

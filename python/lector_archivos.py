@@ -62,31 +62,46 @@ def cargar_medicion_ruido(disp, corr, es_larga, es_fox=False, die="DIE4"):
     mediciones = matchear_archivos(nombre, tipo_medicion="ruido")
     return mediciones[0] if mediciones else None
 
+
 def cargar_medicion_ruido_tanda2(
-    disp,
-    corr,
-    die,
-    postrad,
-    medicion=1
+    disp, corr, die, postrad, medicion=1
 ):
+
+    carpeta = (
+        Path(__file__).resolve().parent.parent
+        / "ruido_procesado"
+        / "tanda2"
+        / die
+    )
+
     nombre = (
         f"MOSISV72M_{die}_{disp}_VD=-5_RUIDO"
         f"_postrad{postrad}"
         f"_Id={corr:g}uA"
         f"_VG=*V"
-        f"_M{medicion}_tanda2.txt"
+        f"_M{medicion}_tanda2_recortado.txt"
     )
 
-    datos = matchear_archivos(
-        nombre,
-        tipo_medicion="ruido"
-    )
+    archivos = list(carpeta.glob(nombre))
 
-    if len(datos) > 1:
-        st.warning(f"Más de un archivo coincide con {nombre}")
+    if len(archivos) == 0:
         return None
 
-    return datos[0] if datos else None
+    if len(archivos) > 1:
+        st.warning(
+            f"Más de un archivo coincide con {nombre}"
+        )
+        return None
+
+    datos = np.loadtxt(
+        archivos[0],
+        delimiter="\t",
+        skiprows=1,
+        ndmin=2
+    )
+
+    return datos
+
 
 def _obtener_version_m(path):
     if "_M" in path.stem:
